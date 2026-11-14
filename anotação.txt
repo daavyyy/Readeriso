@@ -1,9 +1,22 @@
 git pull --no-rebase origin main
-   copy(JSON.stringify(Readeriso.listar().filter(l => l.publicada), null, 2))
-
    
+
+  IDEIAS A SEREM POSTAS:
+
+-acessar perfil de usuarios e mostrar o que escreveram (o mais rapido possivel)
+-classificações do livro no explorar {recentes, mais visto, mais curtido} (o mais rapido possivel)
+
+
+-comentarios (quando puderr)
+-temas de cores para o site (quando puderr)
+-analisar o genero mais lido pelo usuario e por no perfil (quando puder)
+
 -aba nova nos sites, para apps (pode esperar)
--mostrar no perfil o que cada usuario escreveu
+-sistema de ranking com medalha/conquista {ranking de escrita, leitura, visualização;} (pode esperar)
+-baixar livros escritos (pode esperar)
+-leitor de livros de fora {ler livros externos, como "sombras e ossos" direto pelo site} (pode esperar)
+
+
 
 
 

@@ -1,4 +1,4 @@
-/* livros-padrao.js — livros que sempre existem no Readeriso.
+/* ivros-padrao.jsl — livros que sempre existem no Readeriso.
    Carregue ANTES do livros.js (o livros.js recria no localStorage
    qualquer livro desta lista que estiver faltando).
 
