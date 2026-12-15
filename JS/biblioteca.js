@@ -16,9 +16,16 @@
     const btnFechar = document.getElementById("btnFecharLeitura");
     const btnFavoritar = document.getElementById("btnFavoritarLeitura");
     const leituraStats = document.getElementById("leituraStats");
+    const listaEmAndamento = document.getElementById("listaEmAndamento");
+    const secaoEmAndamento = document.getElementById("secaoEmAndamento");
+    const anterior = document.getElementById("btnCapituloAnterior");
+    const proximo = document.getElementById("btnProximoCapitulo");
+    const indicadorCapitulo = document.getElementById("capituloAtual");
 
     let tipoAtual = "publicados";
     let livroAberto = null;
+    let indiceCapitulo = 0;
+    let timerProgresso;
     const TITULOS = {
       publicados: "Minhas publicadas",
       todos: "Todas as publicadas",
@@ -81,6 +88,38 @@
         : "Sua estante está esperando. Crie sua primeira história e ela aparecerá aqui.";
       mensagemVazia.querySelector("a").hidden = tipoAtual === "todos";
       mensagemVazia.hidden = filtrados.length > 0;
+      const andamento = R.leiturasEmAndamento();
+      listaEmAndamento.innerHTML = andamento.map(({ livro, progresso }) => {
+        const capitulo = livro.capitulos.findIndex(c => c.id === progresso.capituloId);
+        const indice = capitulo >= 0 ? capitulo : Math.min(progresso.indice, livro.capitulos.length - 1);
+        return `<article class="card-historia card-retomar"><p class="sobretitulo">CAPÍTULO ${indice + 1}</p><h3>${escapar(livro.titulo)}</h3><p class="info-livro">${escapar(livro.capitulos[indice]?.titulo || `Capítulo ${indice + 1}`)}</p><button type="button" class="btn-principal" data-retomar="${escapar(livro.id)}">Continuar lendo</button></article>`;
+      }).join("");
+      secaoEmAndamento.hidden = andamento.length === 0;
+    }
+
+    function salvarPosicao() {
+      if (!livroAberto) return;
+      const secao = document.querySelector(".capitulo-leitura");
+      if (!secao) return;
+      const altura = Math.max(1, secao.offsetHeight - window.innerHeight);
+      const posicao = Math.min(1, Math.max(0, (window.scrollY + window.innerHeight - secao.offsetTop) / altura));
+      R.salvarProgresso(livroAberto, { indice: indiceCapitulo, capituloId: R.obter(livroAberto)?.capitulos[indiceCapitulo]?.id, posicao });
+    }
+
+    function renderizarCapitulo(livro, indice, posicao = 0) {
+      indiceCapitulo = Math.max(0, Math.min(indice, livro.capitulos.length - 1));
+      const capitulo = livro.capitulos[indiceCapitulo];
+      document.getElementById("leituraCapitulos").innerHTML = `<section class="capitulo-leitura"><p class="sobretitulo">CAPÍTULO ${indiceCapitulo + 1}</p><h3>${escapar(capitulo.titulo || `Capítulo ${indiceCapitulo + 1}`)}</h3><div class="texto-capitulo" style="text-align: ${capitulo.alinhamento}">${capitulo.conteudo.trim() ? R.formatarTexto(capitulo.conteudo) : "<p>Este capítulo ainda não tem texto.</p>"}</div></section>`;
+      indicadorCapitulo.textContent = `Capítulo ${indiceCapitulo + 1} de ${livro.capitulos.length}`;
+      anterior.disabled = indiceCapitulo === 0;
+      proximo.disabled = indiceCapitulo === livro.capitulos.length - 1;
+      R.salvarProgresso(livro.id, { indice: indiceCapitulo, capituloId: capitulo.id, posicao });
+      requestAnimationFrame(() => {
+        const section = document.querySelector(".capitulo-leitura");
+        if (!section) return;
+        window.scrollTo(0, section.offsetTop + posicao * Math.max(0, section.offsetHeight - window.innerHeight));
+      });
+      carregarBiblioteca();
     }
 
     function atualizarBotaoFavorito() {
@@ -90,7 +129,7 @@
     }
 
     // Abre a leitura de uma história publicada (de qualquer conta)
-    function abrirLeitura(id, { externa = false } = {}) {
+    function abrirLeitura(id, { externa = false, retomar = true } = {}) {
       const livro = R.obter(id);
       if (!livro || !livro.publicada) return;
 
@@ -107,7 +146,9 @@
 
       // Nome (e foto) da conta que escreveu
       document.getElementById("leituraAutorAvatar").innerHTML = R.avatarHTML(autor.nome, autor.foto);
-      document.getElementById("leituraAutor").textContent = autor.nome;
+      const linkAutor = document.getElementById("leituraAutor");
+      linkAutor.textContent = autor.nome;
+      linkAutor.href = `perfil.html?usuario=${encodeURIComponent(R.referenciaPerfilPublico(livro.autorId))}`;
 
       // Autor vê as estatísticas; os outros veem o botão de favoritar
       leituraStats.textContent = meu ? R.textoEstatisticas(livro.id) : "";
@@ -119,15 +160,9 @@
       btnFechar.dataset.destino = externa && !meu ? "explorar.html" : "";
       btnFechar.textContent = btnFechar.dataset.destino ? "← Voltar para o Explorar" : "← Voltar para a biblioteca";
 
-      document.getElementById("leituraCapitulos").innerHTML = livro.capitulos.map((capitulo, indice) => `
-        <section class="capitulo-leitura">
-          <p class="sobretitulo">CAPÍTULO ${indice + 1}</p>
-          <h3>${escapar(capitulo.titulo || `Capítulo ${indice + 1}`)}</h3>
-          <div class="texto-capitulo" style="text-align: ${capitulo.alinhamento}">
-            ${capitulo.conteudo.trim() ? R.formatarTexto(capitulo.conteudo) : "<p>Este capítulo ainda não tem texto.</p>"}
-          </div>
-        </section>
-      `).join("");
+      const progresso = retomar ? R.progressoDe(livro.id) : null;
+      const indiceSalvo = progresso ? livro.capitulos.findIndex(c => c.id === progresso.capituloId) : -1;
+      renderizarCapitulo(livro, indiceSalvo >= 0 ? indiceSalvo : (progresso?.indice || 0), progresso?.posicao || 0);
 
       painelLeitura.hidden = false;
       secaoLivros.hidden = true;
@@ -157,6 +192,17 @@
       const botao = evento.target.closest("[data-ler]");
       if (botao) abrirLeitura(botao.dataset.ler);
     });
+    listaEmAndamento.addEventListener("click", evento => {
+      const botao = evento.target.closest("[data-retomar]");
+      if (botao) abrirLeitura(botao.dataset.retomar, { externa: true, retomar: true });
+    });
+    anterior.addEventListener("click", () => { if (livroAberto && indiceCapitulo > 0) renderizarCapitulo(R.obter(livroAberto), indiceCapitulo - 1); });
+    proximo.addEventListener("click", () => { const livro = R.obter(livroAberto); if (livro && indiceCapitulo < livro.capitulos.length - 1) renderizarCapitulo(livro, indiceCapitulo + 1); });
+    window.addEventListener("scroll", () => {
+      if (!livroAberto || painelLeitura.hidden) return;
+      clearTimeout(timerProgresso);
+      timerProgresso = setTimeout(salvarPosicao, 350);
+    }, { passive: true });
 
     btnFechar.addEventListener("click", () => {
       if (btnFechar.dataset.destino) window.location.href = btnFechar.dataset.destino;

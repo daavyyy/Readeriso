@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0a0a0a">
   <meta name="description" content="Explore histórias e descubra novos mundos no Readeriso.">
+  <script src="../JS/temas.js"></script>
   <title>Readeriso | Explorar</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="../index.css">
@@ -47,7 +48,7 @@
       <h1>Encontre sua próxima <span>história.</span></h1>
 
       <p class="hero-descricao">
-        Pesquise por título, gênero ou autor e mergulhe em novos mundos.
+        Pesquise por título ou autor e mergulhe em novos mundos.
       </p>
 
       <form class="busca" id="formBusca" role="search">
@@ -62,6 +63,11 @@
       </form>
 
       <div class="filtros" id="filtrosGenero" aria-label="Filtrar por gênero"></div>
+      <div class="filtros filtros-status" id="filtrosStatus" aria-label="Filtrar por status da obra">
+        <button type="button" class="filtro" data-status="em-andamento" aria-pressed="false">Em andamento</button>
+        <button type="button" class="filtro" data-status="concluida" aria-pressed="false">Concluídas</button>
+      </div>
+      <div class="filtros-ativos" id="filtrosAtivos" aria-label="Filtros ativos"></div>
     </section>
 
     <section class="secao historias" id="historias">
@@ -78,6 +84,16 @@
         <a href="biblioteca.html" class="link-ver-todas">
           Minha biblioteca ↗
         </a>
+      </div>
+
+      <div class="controles-classificacao">
+        <label for="classificacaoHistorias">Classificar por</label>
+        <select class="campo" id="classificacaoHistorias" aria-label="Classificar histórias">
+          <option value="recentes">Mais recentes</option>
+          <option value="visualizacoes">Mais visualizados</option>
+          <option value="favoritos">Mais curtidos</option>
+          <option value="popularidade">Mais populares</option>
+        </select>
       </div>
 
       <div class="lista-historias" id="listaHistorias" aria-live="polite"></div>

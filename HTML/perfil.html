@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0a0a0a">
   <meta name="description" content="Seu perfil de leitura e escrita no Readeriso.">
+  <script src="../JS/temas.js"></script>
   <title>Readeriso | Perfil</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="../index.css">
@@ -86,7 +87,18 @@
       </div>
     </section>
 
-    <section class="secao conheca">
+    <section class="secao" id="secaoHistoriasAutor" hidden>
+      <div class="secao-cabecalho">
+        <div>
+          <p class="sobretitulo">OBRAS PUBLICADAS</p>
+          <h2>Histórias de <span id="nomeAutorSecao"></span><span>.</span></h2>
+        </div>
+      </div>
+      <div class="lista-historias" id="gradeHistoriasAutor"></div>
+      <p class="sem-resultado" id="semHistoriasAutor" hidden>Este escritor ainda não publicou histórias.</p>
+    </section>
+
+    <section class="secao conheca" id="secaoDestaques">
       <div class="secao-cabecalho">
         <div>
           <p class="sobretitulo">PARA DESCOBRIR</p>
@@ -155,6 +167,14 @@
               <button type="submit" class="btn-principal">Salvar</button>
             </div>
           </form>
+          <section class="config-temas" aria-labelledby="tituloTemas">
+            <div class="config-temas-cabecalho">
+              <div><h3 id="tituloTemas">Temas</h3><p>Escolha as cores do Readeriso para sua conta.</p><p class="tema-nota">Nesta etapa, a preferência fica salva neste dispositivo.</p></div>
+              <button type="button" class="btn-secundario" id="restaurarTema">Restaurar Original</button>
+            </div>
+            <p id="avisoTema" class="aviso-tema" role="status" aria-live="polite"></p>
+            <div id="gradeTemas" class="grade-temas"></div>
+          </section>
         </div>
       </div>
     </div>

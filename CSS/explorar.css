@@ -16,6 +16,34 @@
   margin-top: 25px;
 }
 
+.hero-pagina .filtros-status { margin-top: 10px; }
+.filtros-ativos { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
+.filtro-ativo {
+  border: 1px solid var(--vermelho);
+  border-radius: 24px;
+  padding: 6px 12px;
+  color: #fff;
+  background: rgba(153, 0, 0, .18);
+  cursor: pointer;
+}
+.filtro-ativo span[aria-hidden="true"] { margin-left: 6px; font-size: 1.1em; }
+.status-obra { color: var(--texto-suave); font-size: .82rem; margin: 4px 0 8px; }
+
+.controles-classificacao {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin: -16px 0 24px;
+  color: var(--texto-suave);
+}
+
+.controles-classificacao .campo {
+  width: auto;
+  min-width: 190px;
+  padding: 9px 12px;
+}
+
 /* ===== Carrossel de sites ===== */
 
 /* Cada slide é um link para o site */
@@ -68,4 +96,18 @@
   .busca {
     width: 100%;
   }
+
+  .controles-classificacao {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: -12px;
+  }
+
+  .controles-classificacao .campo {
+    width: 100%;
+  }
+
+  .filtros-ativos { gap: 6px; }
+  .filtro-ativo { min-height: 40px; }
 }

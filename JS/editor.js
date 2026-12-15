@@ -9,6 +9,7 @@
     const titulo = $("tituloHistoria");
     const descricao = $("descricaoHistoria");
     const genero = $("generoHistoria");
+    const statusObra = $("statusHistoriaObra");
     const tituloCapitulo = $("tituloCapitulo");
     const textoCapitulo = $("textoCapitulo"); // agora é uma <div contenteditable>
     const listaCapitulos = $("listaCapitulos");
@@ -262,6 +263,7 @@
         titulo: titulo.value.trim(),
         descricao: descricao.value.trim(),
         genero: genero.value || "Outro",
+        status: statusObra.value,
         capa,
         publicada: publicar,
         capitulos: capitulos.map(capitulo => ({ ...capitulo }))
@@ -319,6 +321,7 @@
         genero.add(new Option(historia.genero, historia.genero));
       }
       genero.value = historia.genero;
+      statusObra.value = historia.status || "em-andamento";
 
       publicada = historia.publicada;
       capitulos = historia.capitulos.map(capitulo => ({ ...capitulo }));
@@ -421,6 +424,7 @@
 
     [titulo, descricao].forEach(campo => campo.addEventListener("input", marcarAlteracoes));
     genero.addEventListener("change", marcarAlteracoes);
+    statusObra.addEventListener("change", marcarAlteracoes);
 
     tituloCapitulo.addEventListener("input", () => {
       guardarCapituloAtual();

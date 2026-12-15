@@ -16,6 +16,7 @@
   const CHAVE_FAVORITOS = "readeriso:favoritos";
   const CHAVE_VISUALIZACOES = "readeriso:visualizacoes";
   const CHAVE_PERFIL = "readerisoPerfil";
+  const CHAVE_PROGRESSO = "readeriso:progresso";
   const CHAVE_USUARIO = "readerisoUsuarioAtual";
   const CHAVES_ANTIGAS = ["readerisoLivros", "readeriso:livros", "readeriso:historia"];
   const ALINHAMENTOS = ["left", "center", "right"];
@@ -62,6 +63,7 @@
       descricao: String(livro.descricao ?? livro.description ?? ""),
       genero: String(livro.genero ?? livro.gênero ?? "Outro").trim() || "Outro",
       publicada: livro.publicada === true || livro.publicado === true || livro.published === true,
+      status: ["em-andamento", "concluida"].includes(livro.status) ? livro.status : "em-andamento",
       capitulos: capitulos.length ? capitulos : [normalizarCapitulo({ titulo: "Capítulo 1" }, 0)],
       autorId: String(livro.autorId ?? ""),
       autorNome: String(livro.autorNome ?? ""),
@@ -254,9 +256,64 @@
     return perfil && typeof perfil === "object" ? perfil : {};
   }
 
+  // Referências aleatórias evitam publicar o identificador interno (que hoje pode ser email).
+  function referenciaPerfilPublico(id) {
+    if (id === undefined || id === null || !String(id).trim()) return "";
+    const mapa = lerObjeto(CHAVE_PERFIL);
+    const perfil = mapa[String(id)] && typeof mapa[String(id)] === "object" ? mapa[String(id)] : {};
+    if (!perfil.publicId) {
+      perfil.publicId = `perfil-${typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`}`;
+      mapa[String(id)] = perfil;
+      gravarChave(CHAVE_PERFIL, mapa);
+    }
+    return perfil.publicId;
+  }
+
+  function idPerfilPublico(referencia) {
+    if (referencia === undefined || referencia === null) return "";
+    const mapa = lerObjeto(CHAVE_PERFIL);
+    return Object.keys(mapa).find(id => mapa[id]?.publicId === String(referencia)) || "";
+  }
+
+  // Dados explicitamente públicos: nunca retorna email, favoritos ou rascunhos.
+  function obterPerfilPublico(id) {
+    if (id === undefined || id === null || !String(id).trim()) return null;
+    const idInterno = idPerfilPublico(id);
+    if (!idInterno) return null;
+    const perfil = obterPerfil(idInterno);
+    const livro = listarTodos().find(item => item.autorId === idInterno);
+    if (!perfil.nome && !perfil.bio && !perfil.foto && !livro) return null;
+    return {
+      id: String(id),
+      nome: String(perfil.nome || livro?.autorNome || "Autor desconhecido"),
+      bio: String(perfil.bio || ""),
+      foto: typeof perfil.foto === "string" ? perfil.foto : ""
+    };
+  }
+
+  function historiasPublicasDoAutor(id) {
+    if (id === undefined || id === null) return [];
+    const idInterno = idPerfilPublico(id);
+    if (!idInterno) return [];
+    return listarTodos().filter(livro => livro.autorId === idInterno && livro.publicada && livro.titulo);
+  }
+
   function salvarPerfil(dados, id = idUsuario()) {
     const mapa = lerObjeto(CHAVE_PERFIL);
     mapa[id] = { ...(mapa[id] || {}), ...dados };
+    return gravarChave(CHAVE_PERFIL, mapa);
+  }
+
+  const TEMAS_DISPONIVEIS = new Set(["original", "oceano", "floresta", "lavanda", "rosa", "ambar", "monocromatico", "cereja", "ghost-roxo", "ghost-neon"]);
+
+  function salvarTema(tema) {
+    const conta = usuarioAtual();
+    let logado = false;
+    try { logado = localStorage.getItem("readerisoLogado") === "true"; } catch { return false; }
+    if (!logado || !conta.id || !TEMAS_DISPONIVEIS.has(String(tema))) return false;
+    const mapa = lerObjeto(CHAVE_PERFIL);
+    const atual = mapa[String(conta.id)];
+    mapa[String(conta.id)] = { ...(atual && typeof atual === "object" && !Array.isArray(atual) ? atual : {}), tema: String(tema) };
     return gravarChave(CHAVE_PERFIL, mapa);
   }
 
@@ -322,6 +379,35 @@
     return Array.isArray(lista) ? lista.length : 0;
   }
 
+  // Progresso privado por conta e história. A API permite substituir este
+  // armazenamento local por um backend sem alterar o leitor.
+  function progressoDe(idLivro, usuario = idUsuario()) {
+    const mapa = lerObjeto(CHAVE_PROGRESSO);
+    return mapa[usuario]?.[String(idLivro)] || null;
+  }
+
+  function salvarProgresso(idLivro, progresso) {
+    const usuario = idUsuario();
+    if (!usuario || !obter(idLivro)) return false;
+    const mapa = lerObjeto(CHAVE_PROGRESSO);
+    mapa[usuario] = mapa[usuario] && typeof mapa[usuario] === "object" ? mapa[usuario] : {};
+    mapa[usuario][String(idLivro)] = {
+      capituloId: String(progresso.capituloId || ""),
+      indice: Math.max(0, Number(progresso.indice) || 0),
+      posicao: Math.min(1, Math.max(0, Number(progresso.posicao) || 0)),
+      atualizadoEm: Date.now()
+    };
+    return gravarChave(CHAVE_PROGRESSO, mapa);
+  }
+
+  function leiturasEmAndamento(usuario = idUsuario()) {
+    const mapa = lerObjeto(CHAVE_PROGRESSO)[usuario] || {};
+    return Object.entries(mapa).map(([id, progresso]) => {
+      const livro = obter(id);
+      return livro?.publicada ? { livro, progresso } : null;
+    }).filter(Boolean).sort((a, b) => b.progresso.atualizadoEm - a.progresso.atualizadoEm);
+  }
+
   // Texto de estatísticas mostrado ao autor
   function textoEstatisticas(idLivro) {
     const v = contarVisualizacoes(idLivro);
@@ -336,8 +422,11 @@
       .filter(livro => livro.titulo)
       .map(livro => ({
         id: livro.id,
+        criadoEm: livro.criadoEm,
+        autorRef: referenciaPerfilPublico(livro.autorId),
         titulo: livro.titulo,
         genero: livro.genero,
+        status: livro.status,
         descricao: livro.descricao || "Sem descrição.",
         autor: autorDe(livro).nome,
         capa: livro.capa || null,
@@ -444,7 +533,12 @@
     idUsuario,
     obter,
     obterPerfil,
+    obterPerfilPublico,
+    historiasPublicasDoAutor,
+    referenciaPerfilPublico,
+    idPerfilPublico,
     salvarPerfil,
+    salvarTema,
     autorDe,
     ehFavorito,
     favoritosDe,
@@ -452,6 +546,9 @@
     contarFavoritos,
     registrarVisualizacao,
     contarVisualizacoes,
+    progressoDe,
+    salvarProgresso,
+    leiturasEmAndamento,
     textoEstatisticas,
     prepararImagem,
 

@@ -13,7 +13,7 @@
   font-size: 2.6rem;
   font-weight: bold;
   color: #ffffff;
-  background: linear-gradient(135deg, var(--vermelho) 0%, #3a0000 100%);
+  background: linear-gradient(135deg, var(--vermelho) 0%, var(--bg-nav) 100%);
   border-radius: 50%;
   box-shadow: 0 10px 30px rgba(229, 9, 20, 0.3);
 }
@@ -141,6 +141,40 @@
   color: #ff6b6b;
 }
 
+/* ===== Temas da conta ===== */
+#modalPerfil .modal-dialog { max-width: 900px; }
+#modalPerfil .modal-body { max-height: min(78vh, 760px); overflow-y: auto; }
+.config-temas { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--borda); }
+.config-temas-cabecalho { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+.config-temas-cabecalho h3 { margin: 0 0 4px; color: var(--texto); font-size: 1.15rem; }
+.config-temas-cabecalho p { margin: 0; color: var(--texto-suave); font-size: .9rem; }
+.config-temas-cabecalho .tema-nota { margin-top: 4px; font-size: .78rem; }
+.config-temas-cabecalho .btn-secundario { min-width: 0; padding: 9px 14px; }
+.grade-temas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.cartao-tema { min-width: 0; padding: 10px; background: var(--bg-card); border: 1px solid var(--borda); border-radius: 10px; }
+.cartao-tema.tema-ativo { border-color: var(--destaque); box-shadow: 0 0 0 1px var(--destaque); }
+.previa-tema { display: flex; align-items: flex-end; gap: 5px; height: 42px; padding: 7px; margin-bottom: 8px; background: var(--previa-fundo); border-radius: 6px; }
+.previa-tema i { display: block; width: 24px; height: 18px; border-radius: 4px; background: var(--previa-acento); }
+.previa-tema i:nth-child(2) { height: 27px; background: var(--previa-luz); }
+.previa-tema i:nth-child(3) { width: 42px; background: linear-gradient(90deg,var(--previa-acento),var(--previa-luz)); }
+.cartao-tema-info { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 30px; }
+.cartao-tema-info h3 { margin: 0; color: var(--texto); font-size: .92rem; }
+.tema-status { color: var(--destaque); font-size: .76rem; font-weight: 700; }
+.cartao-tema .btn-secundario { width: 100%; min-width: 0; margin-top: 8px; padding: 8px; font-size: .88rem; }
+.cartao-tema .btn-secundario:disabled { color: var(--destaque); border-color: var(--destaque); opacity: 1; cursor: default; }
+.aviso-tema { min-height: 1.4em; margin: -4px 0 10px; color: var(--destaque); font-size: .88rem; }
+
+@media (max-width: 700px) {
+  #modalPerfil .modal-dialog { margin: 10px; }
+  #modalPerfil .modal-body { max-height: calc(100dvh - 110px); }
+  .grade-temas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .config-temas-cabecalho { align-items: flex-start; flex-direction: column; }
+}
+
+@media (max-width: 380px) {
+  .grade-temas { grid-template-columns: 1fr; }
+}
+
 .erro-foto:empty {
   display: none;
 }
@@ -150,4 +184,30 @@
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+#gradeHistoriasAutor .card-historia h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+#gradeHistoriasAutor .card-historia h3 a:hover {
+  color: var(--vermelho);
+}
+
+@media (max-width: 600px) {
+  .estatisticas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding-block: 28px;
+  }
+
+  .estatistica {
+    padding: 18px 10px;
+    text-align: center;
+  }
+
+  .estatistica strong {
+    font-size: 1.8rem;
+  }
 }
