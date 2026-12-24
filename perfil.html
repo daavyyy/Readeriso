@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0a0a0a">
+  <meta name="description" content="Seu perfil de leitura e escrita no Readeriso.">
+  <script src="../JS/temas.js"></script>
+  <title>Readeriso | Perfil</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../index.css">
+  <link rel="stylesheet" href="../CSS/perfil.css">
+
+  <!--Script de proteção-->
+  <script src="../auth.js"></script>
+  <script>
+    if (typeof protegerPagina === "function") {
+      protegerPagina();
+    }
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" defer></script>
+  <script src="../JS/livros-padrao.js" defer></script>
+  <script src="../JS/livros.js" defer></script>
+  <script src="../JS/perfil.js" defer></script>
+</head>
+
+<body>
+
+  <header>
+    <nav class="navbar">
+      <a href="../index.html" class="logo">Readeriso<span>.</span></a>
+
+      <ul class="menu">
+        <li><a href="explorar.html">Explorar</a></li>
+        <li><a href="biblioteca.html">Biblioteca</a></li>
+        <li><a href="escritor.html">Escrever</a></li>
+        <li><a href="sites.html">Sites</a></li>
+        <li><a href="perfil.html" class="btn-entrar link-ativo">Perfil</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+
+    <!-- Cabeçalho do perfil -->
+    <section class="hero hero-pagina perfil-topo">
+      <div class="avatar" id="avatar" aria-hidden="true">R</div>
+
+      <p class="sobretitulo">UM NOVO MUNDO A CADA PÁGINA</p>
+
+      <h1><span id="nomeUsuario">Leitor</span><span class="ponto">.</span></h1>
+
+      <p class="perfil-email" id="emailUsuario"></p>
+      <p class="hero-descricao" id="bioUsuario"></p>
+
+      <div class="hero-acoes">
+        <button type="button" class="btn-principal" data-bs-toggle="modal" data-bs-target="#modalPerfil">Editar perfil</button>
+        <button type="button" class="btn-secundario" id="btnSair">Sair da conta</button>
+      </div>
+    </section>
+
+    <!-- Números do usuário -->
+    <section class="secao estatisticas">
+      <div class="estatistica">
+        <strong id="totalHistorias">00</strong>
+        <span>Histórias</span>
+      </div>
+      <div class="estatistica">
+        <strong id="totalPublicadas">00</strong>
+        <span>Publicadas</span>
+      </div>
+      <div class="estatistica">
+        <strong id="totalPalavras">0</strong>
+        <span>Palavras escritas</span>
+      </div>
+      <div class="estatistica">
+        <strong id="totalVisualizacoes">0</strong>
+        <span>Visualizações</span>
+      </div>
+      <div class="estatistica">
+        <strong id="totalFavoritosRecebidos">0</strong>
+        <span>Favoritaram suas obras</span>
+      </div>
+      <div class="estatistica">
+        <strong id="totalFavoritos">00</strong>
+        <span>Favoritos</span>
+      </div>
+    </section>
+
+    <section class="secao" id="secaoHistoriasAutor" hidden>
+      <div class="secao-cabecalho">
+        <div>
+          <p class="sobretitulo">OBRAS PUBLICADAS</p>
+          <h2>Histórias de <span id="nomeAutorSecao"></span><span>.</span></h2>
+        </div>
+      </div>
+      <div class="lista-historias" id="gradeHistoriasAutor"></div>
+      <p class="sem-resultado" id="semHistoriasAutor" hidden>Este escritor ainda não publicou histórias.</p>
+    </section>
+
+    <section class="secao conheca" id="secaoDestaques">
+      <div class="secao-cabecalho">
+        <div>
+          <p class="sobretitulo">PARA DESCOBRIR</p>
+          <h2>Livros em destaque<span>.</span></h2>
+          <p class="secao-descricao">Toque no coração para guardar nos favoritos.</p>
+        </div>
+
+        <a href="explorar.html" class="link-ver-todas">Explorar mais ↗</a>
+      </div>
+
+      <div class="lista-historias" id="gradeLivros"></div>
+    </section>
+
+    <section class="secao" id="favoritos">
+      <div class="secao-cabecalho">
+        <div>
+          <p class="sobretitulo">GUARDADOS</p>
+          <h2>Meus favoritos<span>.</span></h2>
+          <p class="secao-descricao">As histórias que ficam com a gente.</p>
+        </div>
+      </div>
+
+      <div class="lista-historias" id="gradeFavoritos"></div>
+
+      <p class="sem-resultado" id="semFavoritos" hidden>
+        ♡ Nenhum livro escolhido ainda. Sua próxima história favorita pode estar logo acima.
+      </p>
+    </section>
+
+  </main>
+
+  <!-- Modal de edição do perfil (Bootstrap) -->
+  <div class="modal fade" id="modalPerfil" tabindex="-1" aria-labelledby="tituloModalPerfil" aria-hidden="true" data-bs-theme="dark">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title fs-5" id="tituloModalPerfil">Editar perfil<span>.</span></h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+        </div>
+
+        <div class="modal-body">
+          <form id="formPerfil">
+            <div class="campo-foto">
+              <div class="avatar avatar-previa" id="previaFoto" aria-hidden="true">R</div>
+
+              <div class="campo-foto-acoes">
+                <label for="campoFoto" class="btn-secundario">Escolher foto</label>
+                <input type="file" id="campoFoto" accept="image/*" hidden>
+                <button type="button" class="btn-secundario" id="btnRemoverFoto" hidden>Remover foto</button>
+              </div>
+
+              <p class="erro-foto" id="erroFoto" role="alert"></p>
+            </div>
+            <div>
+              <label for="campoNome" class="rotulo">NOME</label>
+              <input type="text" id="campoNome" class="campo" maxlength="40" required>
+            </div>
+
+            <div>
+              <label for="campoBio" class="rotulo">BIO</label>
+              <textarea id="campoBio" class="campo" maxlength="200" placeholder="Fale um pouco sobre você"></textarea>
+            </div>
+
+            <div class="janela-acoes">
+              <button type="button" class="btn-secundario" data-bs-dismiss="modal">Cancelar</button>
+              <button type="submit" class="btn-principal">Salvar</button>
+            </div>
+          </form>
+          <section class="config-temas" aria-labelledby="tituloTemas">
+            <div class="config-temas-cabecalho">
+              <div><h3 id="tituloTemas">Temas</h3><p>Escolha as cores do Readeriso para sua conta.</p><p class="tema-nota">Nesta etapa, a preferência fica salva neste dispositivo.</p></div>
+              <button type="button" class="btn-secundario" id="restaurarTema">Restaurar Original</button>
+            </div>
+            <p id="avisoTema" class="aviso-tema" role="status" aria-live="polite"></p>
+            <div id="gradeTemas" class="grade-temas"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-conteudo">
+
+      <div class="footer-marca">
+        <a href="../index.html" class="logo">Readeriso<span>.</span></a>
+        <p>Explorando a literatura!</p>
+      </div>
+
+      <div class="footer-coluna">
+        <h3>Readeriso</h3>
+        <a href="../index.html">Início</a>
+        <a href="explorar.html">Explorar</a>
+        <a href="biblioteca.html">Biblioteca</a>
+        <a href="sites.html">Sites</a>
+      </div>
+
+      <div class="footer-coluna">
+        <h3>Escritor</h3>
+        <a href="escritor.html#secao-livros">Criar história</a>
+        <a href="escritor.html#secao-livros">Minhas histórias</a>
+        <a href="perfil.html">Meu perfil</a>
+      </div>
+
+      <div class="footer-coluna">
+        <h3>Contatos</h3>
+        <a href="https://mail.google.com/mail/?view=cm&fs=1&to=readeriso.contato@gmail.com" target="_blank" rel="noopener noreferrer">E-mail</a>
+        <a href="../index.html#conheca">Sobre nós</a>
+      </div>
+
+    </div>
+
+    <div class="footer-bottom">
+      <p>© 2026 Readeriso. Todos os direitos reservados.</p>
+    </div>
+  </footer>
+
+</body>
+</html>

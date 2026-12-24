@@ -1,0 +1,19 @@
+/* ===== Readeriso | escritor.css ===== */
+/* Base visual (navbar, cards, modal, footer) vem de ../index.css */
+
+/* Quantidade de histórias ao lado do título da seção */
+.contador {
+  flex-shrink: 0;
+  padding: 4px 14px;
+  font-size: 0.85rem;
+  font-weight: bold;
+  color: var(--texto-suave);
+  border: 1px solid #555555;
+  border-radius: 20px;
+}
+
+/* Status (rascunho / publicado) e número de capítulos */
+.info-livro {
+  font-size: 0.85rem;
+  color: #888888;
+}

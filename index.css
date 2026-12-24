@@ -852,34 +852,46 @@ select.campo {
   }
 
   html {
-    scroll-padding-top: 130px;
+    scroll-padding-top: 108px;
   }
 
   .navbar {
     height: auto;
-    min-height: 70px;
     flex-direction: column;
     justify-content: center;
-    gap: 12px;
-    padding: 16px 5%;
+    gap: 4px;
+    padding: 10px 14px 8px;
   }
 
   .logo {
     font-size: 1.2rem;
   }
 
+  /* margin/padding: anulam o estilo de <ul> do Bootstrap, que desalinhava o menu */
   .menu {
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 12px 18px;
+    width: 100%;
+    max-width: 420px;
+    justify-content: space-between;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
   }
 
   .menu a {
-    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+
+  .menu .btn-entrar {
+    min-height: 36px;
+    padding: 4px 8px;
   }
 
   .hero {
-    min-height: calc(100vh - 120px);
+    min-height: calc(100vh - 100px);
     padding: 30px 20px;
   }
 
@@ -912,7 +924,8 @@ select.campo {
   }
 
   .hero-pagina {
-    padding: 60px 20px 45px;
+    min-height: auto; /* resultados da busca aparecem mais cedo */
+    padding: 32px 20px 30px;
   }
 
   .janela-acoes {
