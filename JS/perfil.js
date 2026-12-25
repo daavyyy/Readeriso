@@ -34,6 +34,59 @@
     const R = window.Readeriso;
     const escapar = R.escaparHTML;
     const doisDigitos = numero => String(numero).padStart(2, "0");
+    const usuarioSolicitado = new URLSearchParams(window.location.search).get("usuario");
+    if (usuarioSolicitado && R.idPerfilPublico(usuarioSolicitado) !== R.idUsuario()) {
+      mostrarPerfilPublico(usuarioSolicitado);
+      return;
+    }
+
+    function mostrarPerfilPublico(id) {
+      const perfilPublico = R.obterPerfilPublico(id);
+      const historias = R.historiasPublicasDoAutor(id);
+      if (!perfilPublico) {
+        document.querySelector("main").innerHTML = '<section class="secao sem-resultado"><h1>Perfil indisponível</h1><p>Este perfil não está disponível.</p><a class="btn-principal" href="explorar.html">Voltar ao Explorar</a></section>';
+        return;
+      }
+
+      document.title = `Readeriso | ${perfilPublico.nome}`;
+      document.getElementById("nomeUsuario").textContent = perfilPublico.nome;
+      document.getElementById("avatar").innerHTML = R.avatarHTML(perfilPublico.nome, perfilPublico.foto);
+      document.getElementById("bioUsuario").textContent = perfilPublico.bio;
+      // Identificador secundário do perfil
+      const arroba = document.getElementById("usernameUsuario");
+      arroba.textContent = perfilPublico.username ? `@${perfilPublico.username}` : "";
+      arroba.hidden = !perfilPublico.username;
+      document.getElementById("modalPerfil").remove();
+      document.querySelector(".hero-acoes").hidden = true;
+      document.getElementById("secaoDestaques").hidden = true;
+      document.getElementById("favoritos").hidden = true;
+      document.getElementById("secaoHistoriasAutor").hidden = false;
+      document.getElementById("nomeAutorSecao").textContent = perfilPublico.nome;
+
+      // Números públicos consideram somente histórias publicadas.
+      const visualizacoes = historias.reduce((soma, livro) => soma + R.contarVisualizacoes(livro.id), 0);
+      const favoritos = historias.reduce((soma, livro) => soma + R.contarFavoritos(livro.id), 0);
+      document.getElementById("totalHistorias").textContent = doisDigitos(historias.length);
+      document.getElementById("totalPublicadas").textContent = doisDigitos(historias.length);
+      document.getElementById("totalVisualizacoes").textContent = visualizacoes.toLocaleString("pt-BR");
+      document.getElementById("totalFavoritosRecebidos").textContent = favoritos.toLocaleString("pt-BR");
+      document.getElementById("totalPalavras").parentElement.hidden = true;
+      document.getElementById("totalFavoritos").parentElement.hidden = true;
+
+      const grade = document.getElementById("gradeHistoriasAutor");
+      grade.innerHTML = historias.map(livro => `
+        <article class="card-historia">
+          <a class="capa-historia${livro.capa ? "" : " sem-capa"}" href="biblioteca.html?ler=${encodeURIComponent(livro.id)}" aria-label="Ler ${escapar(livro.titulo)}">
+            ${livro.capa ? `<img src="${escapar(livro.capa)}" alt="Capa de ${escapar(livro.titulo)}" loading="lazy">` : "<span aria-hidden=\"true\">▧</span>"}
+          </a>
+          <p class="genero">${escapar(livro.genero.toUpperCase())}</p>
+          <h3><a href="biblioteca.html?ler=${encodeURIComponent(livro.id)}">${escapar(livro.titulo)}</a></h3>
+          <p class="descricao-historia">${escapar(livro.descricao || "Sem descrição.")}</p>
+          <p class="stats-livro">${R.textoEstatisticas(livro.id)}</p>
+          <a href="biblioteca.html?ler=${encodeURIComponent(livro.id)}" class="link-ver-todas">Ler ↗</a>
+        </article>`).join("");
+      document.getElementById("semHistoriasAutor").hidden = historias.length > 0;
+    }
 
     // ===== Dados do usuário (guardados por conta) =====
     const usuario = R.usuarioAtual();
@@ -43,11 +96,13 @@
       foto: "",
       ...R.obterPerfil()
     };
+    if (perfil.nome.includes("@")) perfil.nome = R.autorDe({ autorId: R.idUsuario() }).nome;
 
     function mostrarPerfil() {
       document.getElementById("nomeUsuario").textContent = perfil.nome;
       document.getElementById("avatar").innerHTML = R.avatarHTML(perfil.nome, perfil.foto);
-      document.getElementById("emailUsuario").textContent = usuario.email;
+      const username = R.autorDe({ autorId: R.idUsuario() }).username;
+      document.getElementById("usernameUsuario").textContent = username ? `@${username}` : "";
       document.getElementById("bioUsuario").textContent = perfil.bio;
     }
 
@@ -88,7 +143,7 @@
           <p class="genero">${escapar(livro.genero.toUpperCase())}</p>
           <h3>${escapar(livro.titulo)}</h3>
           <p class="descricao-historia">${escapar(livro.descricao)}</p>
-          <p class="autor-historia">${escapar(livro.autor)}</p>
+          <p class="autor-historia">${escapar(livro.autor)}${livro.autorUsuario ? `<small class="arroba">@${escapar(livro.autorUsuario)}</small>` : ""}</p>
           <a href="${escapar(livro.link)}" class="link-ver-todas">Ler ↗</a>
         </article>
       `;
@@ -174,6 +229,11 @@
         bio: campoBio.value.trim(),
         foto: fotoTemporaria
       };
+
+      if (novo.nome.includes("@")) {
+        erroFoto.textContent = "O nome de exibição não pode conter @ nem e-mail.";
+        return;
+      }
 
       if (!R.salvarPerfil(novo)) {
         erroFoto.textContent = "Não foi possível salvar. Tente uma foto menor.";

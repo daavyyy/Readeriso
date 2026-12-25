@@ -16,6 +16,50 @@
   margin-top: 25px;
 }
 
+.hero-pagina .filtros-status { margin-top: 10px; }
+.filtros-ativos { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
+.filtro-ativo {
+  border: 1px solid var(--vermelho);
+  border-radius: 24px;
+  padding: 6px 12px;
+  color: #fff;
+  background: rgba(153, 0, 0, .18);
+  cursor: pointer;
+}
+.filtro-ativo span[aria-hidden="true"] { margin-left: 6px; font-size: 1.1em; }
+.status-obra { color: var(--texto-suave); font-size: .82rem; margin: 4px 0 8px; }
+
+.controles-classificacao {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin: -16px 0 24px;
+  color: var(--texto-suave);
+}
+
+.controles-classificacao .campo {
+  width: auto;
+  min-width: 190px;
+  padding: 9px 12px;
+}
+
+/* ===== Modo de pesquisa e resultados ===== */
+
+.modo-busca { margin-bottom: 14px; }
+.status-busca { min-height: 1.6em; margin-top: 8px; font-size: .9rem; color: var(--texto-suave); }
+.hero-pagina .status-busca + .filtros { margin-top: 8px; }
+.lista-usuarios { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 14px; margin: 0; padding: 0; }
+.card-usuario { display: flex; align-items: center; gap: 14px; height: 100%; padding: 14px 16px; color: var(--texto); background: var(--bg-card); border: 1px solid var(--borda); border-radius: 8px; }
+.card-usuario:hover { color: var(--texto); border-color: var(--vermelho); }
+.card-usuario > span:last-child { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.card-usuario small { color: var(--texto-suave); }
+.autor-avatar { flex: 0 0 52px; height: 52px; display: flex; align-items: center; justify-content: center; overflow: hidden; font-weight: bold; color: #fff; background: linear-gradient(135deg, var(--vermelho), var(--bg-nav)); border-radius: 50%; }
+.autor-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.card-historia h3, .autor-historia { overflow-wrap: anywhere; }
+.autor-historia a { color: inherit; text-decoration: underline; text-decoration-color: var(--vermelho); }
+.descricao-historia { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+
 /* ===== Carrossel de sites ===== */
 
 /* Cada slide é um link para o site */
@@ -68,4 +112,18 @@
   .busca {
     width: 100%;
   }
+
+  .controles-classificacao {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: -12px;
+  }
+
+  .controles-classificacao .campo {
+    width: 100%;
+  }
+
+  .filtros-ativos { gap: 6px; }
+  .filtro-ativo { min-height: 40px; }
 }

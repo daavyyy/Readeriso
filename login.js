@@ -25,15 +25,6 @@
     }
   }
 
-  // A senha é comparada pelo hash SHA-256, nunca em texto puro
-  async function criarHash(senha) {
-    const dados = new TextEncoder().encode(senha);
-    const hash = await crypto.subtle.digest("SHA-256", dados);
-
-    return Array.from(new Uint8Array(hash))
-      .map(byte => byte.toString(16).padStart(2, "0"))
-      .join("");
-  }
 
   // Grava a sessão e abre o Explorar
   function entrar(usuario) {
@@ -68,9 +59,9 @@
     botao.disabled = true;
 
     try {
-      const senhaHash = await criarHash(senha);
+      const senhaHash = await window.ReaderisoHash.senha(senha);
       const pessoa = obterUsuarios().find(
-        usuario => usuario.email.toLowerCase() === email && usuario.senhaHash === senhaHash
+        usuario => String(usuario?.email || "").toLowerCase() === email && usuario.senhaHash === senhaHash
       );
 
       if (!pessoa) {

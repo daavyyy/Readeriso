@@ -16,6 +16,7 @@
   const CHAVE_FAVORITOS = "readeriso:favoritos";
   const CHAVE_VISUALIZACOES = "readeriso:visualizacoes";
   const CHAVE_PERFIL = "readerisoPerfil";
+  const CHAVE_PROGRESSO = "readeriso:progresso";
   const CHAVE_USUARIO = "readerisoUsuarioAtual";
   const CHAVES_ANTIGAS = ["readerisoLivros", "readeriso:livros", "readeriso:historia"];
   const ALINHAMENTOS = ["left", "center", "right"];
@@ -62,6 +63,7 @@
       descricao: String(livro.descricao ?? livro.description ?? ""),
       genero: String(livro.genero ?? livro.gênero ?? "Outro").trim() || "Outro",
       publicada: livro.publicada === true || livro.publicado === true || livro.published === true,
+      status: ["em-andamento", "concluida"].includes(livro.status) ? livro.status : "em-andamento",
       capitulos: capitulos.length ? capitulos : [normalizarCapitulo({ titulo: "Capítulo 1" }, 0)],
       autorId: String(livro.autorId ?? ""),
       autorNome: String(livro.autorNome ?? ""),
@@ -254,17 +256,122 @@
     return perfil && typeof perfil === "object" ? perfil : {};
   }
 
+  // Referências aleatórias evitam publicar o identificador interno (que hoje pode ser email).
+  function referenciaPerfilPublico(id) {
+    if (id === undefined || id === null || !String(id).trim()) return "";
+    const mapa = lerObjeto(CHAVE_PERFIL);
+    const perfil = mapa[String(id)] && typeof mapa[String(id)] === "object" ? mapa[String(id)] : {};
+    if (!perfil.publicId) {
+      perfil.publicId = `perfil-${typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`}`;
+      mapa[String(id)] = perfil;
+      gravarChave(CHAVE_PERFIL, mapa);
+    }
+    return perfil.publicId;
+  }
+
+  function idPerfilPublico(referencia) {
+    if (referencia === undefined || referencia === null) return "";
+    const mapa = lerObjeto(CHAVE_PERFIL);
+    return Object.keys(mapa).find(id => mapa[id]?.publicId === String(referencia)) || "";
+  }
+
+  // ===== Contas públicas e pesquisa (nunca expõe e-mail nem senha) =====
+  function normalizarTexto(texto) {
+    return String(texto ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  }
+
+  // Nome de exibição em formato de e-mail nunca é publicado
+  const nomePublico = nome => {
+    const texto = String(nome || "").trim();
+    return /\S@\S/.test(texto) ? "" : texto;
+  };
+
+  // Contas reais: cadastradas, a predefinida e autores de obras publicadas (sem repetir)
+  function contas() {
+    const mapa = new Map();
+    const incluir = (id, nome, username = "") => {
+      const chave = String(id || "").toLowerCase();
+      if (chave && !mapa.has(chave)) mapa.set(chave, { id: String(id), username, nome: nomePublico(nome) || username || "Autor desconhecido" });
+    };
+    const cadastradas = lerJSON("readerisoUsuarios");
+    (Array.isArray(cadastradas) ? cadastradas : []).forEach(c => incluir(c?.email, c?.usuario, c?.username));
+    incluir("readeriso@gmail.com", "Readeriso", "Readeriso");
+    // Autores sem conta aparecem só pelo nome, sem @username inventado
+    listarPublicadas().filter(l => l.titulo && l.autorId !== "readeriso").forEach(l => incluir(l.autorId, l.autorNome));
+    return mapa;
+  }
+
+  // Lança erro se os dados salvos estiverem corrompidos ou inacessíveis
+  function verificarDados() {
+    for (const chave of [CHAVE, CHAVE_PERFIL, "readerisoUsuarios"]) JSON.parse(localStorage.getItem(chave) || "null");
+  }
+
+  // Cada palavra digitada precisa aparecer no nome de exibição ou no username
+  function pesquisarUsuarios(termo) {
+    const palavras = normalizarTexto(termo).split(/\s+/).map(p => p.replace(/^@+/, "")).filter(Boolean);
+    if (!palavras.length) return [];
+    verificarDados();
+    return [...contas().values()]
+      .map(conta => {
+        const perfil = obterPerfil(conta.id);
+        return { ...conta, nome: nomePublico(perfil.nome) || conta.nome, foto: typeof perfil.foto === "string" ? perfil.foto : "" };
+      })
+      .filter(u => palavras.every(p => [u.nome, u.username].some(v => normalizarTexto(v).includes(p))))
+      .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"))
+      .map(({ id, nome, username, foto }) => ({ ref: referenciaPerfilPublico(id), nome, username, foto }));
+  }
+
+  // Dados explicitamente públicos: nunca retorna email, favoritos ou rascunhos.
+  function obterPerfilPublico(id) {
+    if (id === undefined || id === null || !String(id).trim()) return null;
+    const idInterno = idPerfilPublico(id);
+    if (!idInterno) return null;
+    const perfil = obterPerfil(idInterno);
+    const livro = listarTodos().find(item => item.autorId === idInterno);
+    const conta = contas().get(idInterno.toLowerCase());
+    if (!conta && !perfil.nome && !perfil.bio && !perfil.foto && !livro) return null;
+    return {
+      id: String(id),
+      nome: nomePublico(perfil.nome) || conta?.nome || nomePublico(livro?.autorNome) || "Autor desconhecido",
+      username: conta?.username || "",
+      bio: String(perfil.bio || ""),
+      foto: typeof perfil.foto === "string" ? perfil.foto : ""
+    };
+  }
+
+  function historiasPublicasDoAutor(id) {
+    if (id === undefined || id === null) return [];
+    const idInterno = idPerfilPublico(id);
+    if (!idInterno) return [];
+    return listarTodos().filter(livro => livro.autorId === idInterno && livro.publicada && livro.titulo);
+  }
+
   function salvarPerfil(dados, id = idUsuario()) {
     const mapa = lerObjeto(CHAVE_PERFIL);
     mapa[id] = { ...(mapa[id] || {}), ...dados };
     return gravarChave(CHAVE_PERFIL, mapa);
   }
 
+  const TEMAS_DISPONIVEIS = new Set(["original", "oceano", "floresta", "lavanda", "rosa", "ambar", "monocromatico", "cereja", "ghost-roxo", "ghost-neon"]);
+
+  function salvarTema(tema) {
+    const conta = usuarioAtual();
+    let logado = false;
+    try { logado = localStorage.getItem("readerisoLogado") === "true"; } catch { return false; }
+    if (!logado || !conta.id || !TEMAS_DISPONIVEIS.has(String(tema))) return false;
+    const mapa = lerObjeto(CHAVE_PERFIL);
+    const atual = mapa[String(conta.id)];
+    mapa[String(conta.id)] = { ...(atual && typeof atual === "object" && !Array.isArray(atual) ? atual : {}), tema: String(tema) };
+    return gravarChave(CHAVE_PERFIL, mapa);
+  }
+
   // Nome e foto atuais da conta que escreveu o livro
-  function autorDe(livro) {
+  function autorDe(livro, mapaContas = contas()) {
+    const conta = mapaContas.get(String(livro.autorId || "").toLowerCase());
     const perfil = obterPerfil(livro.autorId);
     return {
-      nome: perfil.nome || livro.autorNome || "Autor desconhecido",
+      nome: nomePublico(perfil.nome) || conta?.nome || nomePublico(livro.autorNome) || "Autor desconhecido",
+      username: conta?.username || "",
       foto: perfil.foto || ""
     };
   }
@@ -322,6 +429,35 @@
     return Array.isArray(lista) ? lista.length : 0;
   }
 
+  // Progresso privado por conta e história. A API permite substituir este
+  // armazenamento local por um backend sem alterar o leitor.
+  function progressoDe(idLivro, usuario = idUsuario()) {
+    const mapa = lerObjeto(CHAVE_PROGRESSO);
+    return mapa[usuario]?.[String(idLivro)] || null;
+  }
+
+  function salvarProgresso(idLivro, progresso) {
+    const usuario = idUsuario();
+    if (!usuario || !obter(idLivro)) return false;
+    const mapa = lerObjeto(CHAVE_PROGRESSO);
+    mapa[usuario] = mapa[usuario] && typeof mapa[usuario] === "object" ? mapa[usuario] : {};
+    mapa[usuario][String(idLivro)] = {
+      capituloId: String(progresso.capituloId || ""),
+      indice: Math.max(0, Number(progresso.indice) || 0),
+      posicao: Math.min(1, Math.max(0, Number(progresso.posicao) || 0)),
+      atualizadoEm: Date.now()
+    };
+    return gravarChave(CHAVE_PROGRESSO, mapa);
+  }
+
+  function leiturasEmAndamento(usuario = idUsuario()) {
+    const mapa = lerObjeto(CHAVE_PROGRESSO)[usuario] || {};
+    return Object.entries(mapa).map(([id, progresso]) => {
+      const livro = obter(id);
+      return livro?.publicada ? { livro, progresso } : null;
+    }).filter(Boolean).sort((a, b) => b.progresso.atualizadoEm - a.progresso.atualizadoEm);
+  }
+
   // Texto de estatísticas mostrado ao autor
   function textoEstatisticas(idLivro) {
     const v = contarVisualizacoes(idLivro);
@@ -332,14 +468,19 @@
   // Demonstração + publicadas de todas as contas, no mesmo formato de card
   function catalogo() {
     const dono = idUsuario();
+    const usuarios = contas();
     const publicadas = listarPublicadas()
       .filter(livro => livro.titulo)
       .map(livro => ({
         id: livro.id,
+        criadoEm: livro.criadoEm,
+        autorRef: referenciaPerfilPublico(livro.autorId),
         titulo: livro.titulo,
         genero: livro.genero,
+        status: livro.status,
         descricao: livro.descricao || "Sem descrição.",
-        autor: autorDe(livro).nome,
+        autor: autorDe(livro, usuarios).nome,
+        autorUsuario: autorDe(livro, usuarios).username,
         capa: livro.capa || null,
         link: `biblioteca.html?ler=${encodeURIComponent(livro.id)}`,
         demo: false,
@@ -436,6 +577,9 @@
     listar,
     listarPublicadas,
     catalogo,
+    pesquisarUsuarios,
+    normalizarTexto,
+    verificarDados,
     livrosDemo,
     escaparHTML,
     avatarHTML,
@@ -444,7 +588,12 @@
     idUsuario,
     obter,
     obterPerfil,
+    obterPerfilPublico,
+    historiasPublicasDoAutor,
+    referenciaPerfilPublico,
+    idPerfilPublico,
     salvarPerfil,
+    salvarTema,
     autorDe,
     ehFavorito,
     favoritosDe,
@@ -452,6 +601,9 @@
     contarFavoritos,
     registrarVisualizacao,
     contarVisualizacoes,
+    progressoDe,
+    salvarProgresso,
+    leiturasEmAndamento,
     textoEstatisticas,
     prepararImagem,
 

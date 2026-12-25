@@ -4,7 +4,8 @@
 
   const CHAVE_USUARIOS = "readerisoUsuarios";
   const form = document.getElementById("formCadastro");
-  const campoUsuario = document.getElementById("usuario");
+  const U = window.ReaderisoUsernames;
+  const campoUsername = document.getElementById("username");
   const campoEmail = document.getElementById("email");
   const campoSenha = document.getElementById("senha");
   const mensagem = document.getElementById("mensagem");
@@ -25,26 +26,27 @@
     }
   }
 
-  // A senha é guardada como hash SHA-256, nunca em texto puro
-  async function criarHash(senha) {
-    const dados = new TextEncoder().encode(senha);
-    const hash = await crypto.subtle.digest("SHA-256", dados);
-
-    return Array.from(new Uint8Array(hash))
-      .map(byte => byte.toString(16).padStart(2, "0"))
-      .join("");
-  }
 
   form.addEventListener("submit", async evento => {
     evento.preventDefault();
 
-    const usuario = campoUsuario.value.trim();
+    const username = campoUsername.value.trim();
     const email = campoEmail.value.trim().toLowerCase();
     const senha = campoSenha.value;
 
     // Validações básicas
-    if (!usuario || !email || !senha) {
+    if (!username || !email || !senha) {
       avisar("Preencha todos os campos.");
+      return;
+    }
+
+    if (!U.PADRAO.test(username)) {
+      avisar("Username inválido: use de 3 a 20 letras, números ou _, sem espaços.");
+      return;
+    }
+
+    if (U.emUso(username)) {
+      avisar("Este username já está em uso. Escolha outro.");
       return;
     }
 
@@ -65,7 +67,7 @@
 
     const usuarios = obterUsuarios();
 
-    if (usuarios.some(pessoa => pessoa.email.toLowerCase() === email)) {
+    if (usuarios.some(pessoa => String(pessoa?.email || "").toLowerCase() === email)) {
       avisar("Este e-mail já está cadastrado. Tente entrar.");
       return;
     }
@@ -73,15 +75,24 @@
     botao.disabled = true;
 
     try {
-      usuarios.push({
-        id: crypto.randomUUID(),
-        usuario,
+      const senhaHash = await window.ReaderisoHash.senha(senha);
+      // Relê antes de gravar: outra aba pode ter criado uma conta nesse intervalo
+      const atuais = obterUsuarios();
+      if (U.emUso(username, atuais) || atuais.some(p => String(p?.email || "").toLowerCase() === email)) {
+        avisar("Este username ou e-mail acabou de ser cadastrado.");
+        botao.disabled = false;
+        return;
+      }
+      atuais.push({
+        id: window.ReaderisoHash.novoId(),
+        username,
+        usuario: username, // nome de exibição inicial; editável no perfil
         email,
-        senhaHash: await criarHash(senha),
+        senhaHash,
         criadoEm: Date.now()
       });
 
-      localStorage.setItem(CHAVE_USUARIOS, JSON.stringify(usuarios));
+      localStorage.setItem(CHAVE_USUARIOS, JSON.stringify(atuais));
 
       // Volta para o login com aviso de sucesso
       window.location.href = "login.html?cadastro=ok";
