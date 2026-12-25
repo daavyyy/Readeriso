@@ -275,6 +275,49 @@
     return Object.keys(mapa).find(id => mapa[id]?.publicId === String(referencia)) || "";
   }
 
+  // ===== Contas públicas e pesquisa (nunca expõe e-mail nem senha) =====
+  function normalizarTexto(texto) {
+    return String(texto ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  }
+
+  // Se o nome de usuário for um e-mail, mostra só a parte antes do @
+  const limparUsername = nome => String(nome || "").trim().replace(/^@+/, "").split("@")[0];
+
+  // Contas reais: cadastradas, a predefinida e autores de obras publicadas (sem repetir)
+  function contas() {
+    const mapa = new Map();
+    const incluir = (id, nome) => {
+      const chave = String(id || "").toLowerCase();
+      const username = limparUsername(nome);
+      if (chave && username && !mapa.has(chave)) mapa.set(chave, { id: String(id), username });
+    };
+    const cadastradas = lerJSON("readerisoUsuarios");
+    (Array.isArray(cadastradas) ? cadastradas : []).forEach(c => incluir(c?.email, c?.usuario));
+    incluir("readeriso@gmail.com", "Readeriso");
+    listarPublicadas().filter(l => l.titulo).forEach(l => incluir(l.autorId, l.autorNome));
+    return mapa;
+  }
+
+  // Lança erro se os dados salvos estiverem corrompidos ou inacessíveis
+  function verificarDados() {
+    for (const chave of [CHAVE, CHAVE_PERFIL, "readerisoUsuarios"]) JSON.parse(localStorage.getItem(chave) || "null");
+  }
+
+  // Cada palavra digitada precisa aparecer no nome de exibição ou no username
+  function pesquisarUsuarios(termo) {
+    const palavras = normalizarTexto(termo).split(/\s+/).map(p => p.replace(/^@+/, "")).filter(Boolean);
+    if (!palavras.length) return [];
+    verificarDados();
+    return [...contas().values()]
+      .map(conta => {
+        const perfil = obterPerfil(conta.id);
+        return { ...conta, nome: String(perfil.nome || conta.username), foto: typeof perfil.foto === "string" ? perfil.foto : "" };
+      })
+      .filter(u => palavras.every(p => normalizarTexto(`${u.nome} ${u.username}`).includes(p)))
+      .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"))
+      .map(({ id, nome, username, foto }) => ({ ref: referenciaPerfilPublico(id), nome, username, foto }));
+  }
+
   // Dados explicitamente públicos: nunca retorna email, favoritos ou rascunhos.
   function obterPerfilPublico(id) {
     if (id === undefined || id === null || !String(id).trim()) return null;
@@ -282,10 +325,12 @@
     if (!idInterno) return null;
     const perfil = obterPerfil(idInterno);
     const livro = listarTodos().find(item => item.autorId === idInterno);
-    if (!perfil.nome && !perfil.bio && !perfil.foto && !livro) return null;
+    const conta = contas().get(idInterno.toLowerCase());
+    if (!conta && !perfil.nome && !perfil.bio && !perfil.foto && !livro) return null;
     return {
       id: String(id),
-      nome: String(perfil.nome || livro?.autorNome || "Autor desconhecido"),
+      nome: String(perfil.nome || conta?.username || limparUsername(livro?.autorNome) || "Autor desconhecido"),
+      username: conta?.username || "",
       bio: String(perfil.bio || ""),
       foto: typeof perfil.foto === "string" ? perfil.foto : ""
     };
@@ -418,6 +463,7 @@
   // Demonstração + publicadas de todas as contas, no mesmo formato de card
   function catalogo() {
     const dono = idUsuario();
+    const usuarios = contas();
     const publicadas = listarPublicadas()
       .filter(livro => livro.titulo)
       .map(livro => ({
@@ -429,6 +475,7 @@
         status: livro.status,
         descricao: livro.descricao || "Sem descrição.",
         autor: autorDe(livro).nome,
+        autorUsuario: usuarios.get(livro.autorId.toLowerCase())?.username || "",
         capa: livro.capa || null,
         link: `biblioteca.html?ler=${encodeURIComponent(livro.id)}`,
         demo: false,
@@ -525,6 +572,9 @@
     listar,
     listarPublicadas,
     catalogo,
+    pesquisarUsuarios,
+    normalizarTexto,
+    verificarDados,
     livrosDemo,
     escaparHTML,
     avatarHTML,

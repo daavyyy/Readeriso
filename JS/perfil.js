@@ -52,7 +52,10 @@
       document.getElementById("nomeUsuario").textContent = perfilPublico.nome;
       document.getElementById("avatar").innerHTML = R.avatarHTML(perfilPublico.nome, perfilPublico.foto);
       document.getElementById("bioUsuario").textContent = perfilPublico.bio;
-      document.getElementById("emailUsuario").hidden = true;
+      // No perfil público, o lugar do e-mail mostra apenas o @username
+      const arroba = document.getElementById("emailUsuario");
+      arroba.textContent = perfilPublico.username ? `@${perfilPublico.username}` : "";
+      arroba.hidden = !perfilPublico.username;
       document.getElementById("modalPerfil").remove();
       document.querySelector(".hero-acoes").hidden = true;
       document.getElementById("secaoDestaques").hidden = true;

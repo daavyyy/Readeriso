@@ -7,17 +7,21 @@ const GENEROS = [
   "Terror", "Drama", "Comédia", "Mistério", "Outro"
 ];
 
-// Remove acentos e deixa minúsculo, para a busca ignorar maiúsculas/acentos
-function normalizar(texto) {
-  return String(texto).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
-}
-
 document.addEventListener("DOMContentLoaded", () => {
   const R = window.Readeriso;
   const escapar = R.escaparHTML;
+  const normalizar = R.normalizarTexto; // mesma regra nas duas pesquisas
 
   // Livros publicados por qualquer conta (inclui os fixos)
-  const historias = R.catalogo();
+  let historias = [];
+  let erroHistorias = false;
+  try {
+    R.verificarDados();
+    historias = R.catalogo();
+  } catch (erro) {
+    erroHistorias = true;
+    console.error("Erro ao carregar histórias:", erro);
+  }
 
   const campo = document.getElementById("campoBusca");
   const form = document.getElementById("formBusca");
@@ -103,11 +107,11 @@ document.addEventListener("DOMContentLoaded", () => {
   function renderizar() {
     const termo = normalizar(campo.value);
 
-    const termos = termo.split(/\s+/).filter(Boolean);
+    const termos = termo.split(/\s+/).map(p => p.replace(/^@+/, "")).filter(Boolean);
     const encontradas = historiasUnicas.map((historia, indice) => ({ historia, indice })).filter(({ historia: h }) => {
       const doGenero = !generosAtivos.size || generosAtivos.has(h.genero);
       const doStatus = !statusAtivos.size || statusAtivos.has(h.status || "em-andamento");
-      const alvoBusca = `${normalizar(h.titulo)} ${normalizar(h.autor)}`;
+      const alvoBusca = normalizar(`${h.titulo} ${h.autor} ${h.autorUsuario}`);
       const doTermo = termos.every(palavra => alvoBusca.includes(palavra));
       return doGenero && doStatus && doTermo;
     });
@@ -133,6 +137,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     lista.innerHTML = encontradas.map(({ historia }) => criarCard(historia)).join("");
     semResultado.hidden = encontradas.length > 0;
+    semResultado.textContent = erroHistorias
+      ? "Não foi possível carregar as histórias. Recarregue a página para tentar de novo."
+      : historiasUnicas.length ? "Nenhuma história encontrada. Tente outro termo ou remova filtros."
+      : "Ainda não há histórias publicadas.";
 
     // Troca o título da seção quando há busca ou filtro ativo
     if (termo || generosAtivos.size || statusAtivos.size) {
@@ -149,14 +157,90 @@ document.addEventListener("DOMContentLoaded", () => {
     ].map(({ tipo, valor }) => `<button type="button" class="filtro-ativo" data-remover-tipo="${tipo}" data-remover-valor="${escapar(valor)}">${escapar(tipo === "genero" ? valor : valor === "concluida" ? "Concluídas" : "Em andamento")} <span aria-hidden="true">×</span><span class="visually-hidden">Remover filtro</span></button>`).join("");
   }
 
-  campo.addEventListener("input", renderizar);
+  // ===== Pessoas e troca de modo =====
+  const modos = document.getElementById("modoBusca");
+  const status = document.getElementById("statusBusca");
+  const secaoUsuarios = document.getElementById("usuarios");
+  const secaoHistorias = document.getElementById("historias");
+  const listaUsuarios = document.getElementById("listaUsuarios");
+  const estado = document.getElementById("estadoUsuarios");
+  let modo = "historias";
+  let espera;
+
+  function mostrarEstado(texto) {
+    estado.textContent = texto;
+    estado.hidden = !texto;
+  }
+
+  function renderizarUsuarios() {
+    listaUsuarios.innerHTML = "";
+    if (!campo.value.replace(/@/g, "").trim()) {
+      mostrarEstado("Digite um nome ou @username para encontrar pessoas.");
+      return;
+    }
+    try {
+      const usuarios = R.pesquisarUsuarios(campo.value);
+      listaUsuarios.innerHTML = usuarios.map(u => `
+        <li><a class="card-usuario" href="perfil.html?usuario=${encodeURIComponent(u.ref)}">
+          <span class="autor-avatar" aria-hidden="true">${R.avatarHTML(u.nome, u.foto)}</span>
+          <span><strong>${escapar(u.nome)}</strong><small>@${escapar(u.username)}</small></span>
+        </a></li>`).join("");
+      mostrarEstado(usuarios.length ? "" : "Nenhuma pessoa encontrada. Confira a grafia ou tente outro nome.");
+      status.textContent = usuarios.length ? `${usuarios.length} pessoa(s) encontrada(s).` : "";
+    } catch (erro) {
+      console.error("Erro ao pesquisar usuários:", erro);
+      mostrarEstado("Não foi possível pesquisar agora. Digite novamente para tentar outra vez.");
+    }
+  }
+
+  function atualizar() {
+    clearTimeout(espera);
+    status.textContent = "";
+    if (modo === "usuarios") renderizarUsuarios();
+    else renderizar();
+
+    // Guarda a pesquisa no endereço, para o "voltar" do navegador restaurá-la
+    const parametros = new URLSearchParams();
+    if (modo === "usuarios") parametros.set("modo", "usuarios");
+    if (campo.value.trim()) parametros.set("q", campo.value);
+    const consulta = parametros.toString();
+    history.replaceState(null, "", `${location.pathname}${consulta ? `?${consulta}` : ""}${location.hash}`);
+  }
+
+  function definirModo(novo) {
+    modo = novo;
+    const pessoas = modo === "usuarios";
+    modos.querySelectorAll("[data-modo]").forEach(botao => {
+      botao.classList.toggle("ativo", botao.dataset.modo === modo);
+      botao.setAttribute("aria-pressed", String(botao.dataset.modo === modo));
+    });
+    secaoUsuarios.hidden = !pessoas;
+    secaoHistorias.hidden = filtros.hidden = filtrosStatus.hidden = filtrosAtivos.hidden = pessoas;
+    campo.placeholder = pessoas ? "Nome ou @username" : "Título, autor ou @username";
+    campo.setAttribute("aria-label", pessoas ? "Pesquisar pessoas" : "Pesquisar histórias");
+    atualizar();
+  }
+
+  modos.addEventListener("click", e => {
+    const botao = e.target.closest("[data-modo]");
+    if (botao) definirModo(botao.dataset.modo);
+  });
+
+  campo.addEventListener("input", () => {
+    clearTimeout(espera);
+    status.textContent = campo.value.trim() ? "Pesquisando…" : "";
+    espera = setTimeout(atualizar, 200);
+  });
   classificacao.addEventListener("change", renderizar);
 
   // Enter no campo leva até os resultados
   form.addEventListener("submit", e => {
     e.preventDefault();
-    document.getElementById("historias").scrollIntoView();
+    atualizar();
+    (modo === "usuarios" ? secaoUsuarios : secaoHistorias).scrollIntoView();
   });
 
-  renderizar();
+  const inicial = new URLSearchParams(location.search);
+  campo.value = inicial.get("q") || "";
+  definirModo(inicial.get("modo") === "usuarios" ? "usuarios" : "historias");
 });
