@@ -11,7 +11,11 @@
     const formulario = document.getElementById("formNovaHistoria");
     const campoTitulo = document.getElementById("titulo");
     const campoDescricao = document.getElementById("descricao");
-    const campoGenero = document.getElementById("genero");
+    const raizGeneros = document.getElementById("generosNova");
+    const generos = window.ReaderisoCampos.seletorGeneros(raizGeneros);
+    const tags = window.ReaderisoCampos.editorTags(document.getElementById("tagsNova"), { idCampo: "novaTag" });
+    generos.definir([]);
+    tags.definir([]);
     const erroForm = document.getElementById("erroForm");
     const botaoCriar = document.getElementById("btnCriar");
     const modal = document.getElementById("modalNovaHistoria");
@@ -40,10 +44,12 @@
       return `
         <article class="card-historia">
           ${capa}
-          <p class="genero">${escapar(livro.genero.toUpperCase())}</p>
+          <p class="genero">${escapar(R.textoGeneros(livro))}</p>
           <h3>${escapar(livro.titulo || "Sem título")}</h3>
           <p class="descricao-historia">${escapar(livro.descricao || "Sem descrição.")}</p>
+          ${R.tagsHTML(livro.tags)}
           <p class="info-livro">${livro.publicada ? "Publicada" : "Rascunho"} · ${capitulos}</p>
+          ${livro.publicada ? `<p class="stats-livro">${R.textoEstatisticas(livro.id)}</p>` : ""}
           <div class="card-acoes">
             <a href="editor.html?id=${id}" class="btn-principal">
               ${livro.publicada ? "Editar" : "Continuar escrevendo"}
@@ -79,7 +85,6 @@
       erroForm.hidden = true;
 
       const titulo = campoTitulo.value.trim();
-      const genero = campoGenero.value;
 
       if (!titulo) {
         mostrarErro("Digite um título para a história.");
@@ -87,14 +92,15 @@
         return;
       }
 
-      if (!genero) {
-        mostrarErro("Selecione um gênero para a história.");
-        campoGenero.focus();
+      if (!generos.obter().length) {
+        mostrarErro("Selecione pelo menos um gênero para a história.");
+        raizGeneros.querySelector("button").focus();
         return;
       }
 
       botaoCriar.disabled = true;
-      const livro = R.criar({ titulo, descricao: campoDescricao.value.trim(), genero });
+      tags.confirmar();
+      const livro = R.criar({ titulo, descricao: campoDescricao.value.trim(), generos: generos.obter(), tags: tags.obter() });
 
       if (!livro) {
         mostrarErro("Não foi possível salvar esta história. Abra o projeto pelo Live Server e tente novamente.");
@@ -109,6 +115,8 @@
     modal.addEventListener("shown.bs.modal", () => campoTitulo.focus());
     modal.addEventListener("hidden.bs.modal", () => {
       formulario.reset();
+      generos.definir([]);
+      tags.definir([]);
       erroForm.hidden = true;
     });
 

@@ -10,6 +10,7 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="../index.css">
   <link rel="stylesheet" href="../CSS/perfil.css">
+  <link rel="stylesheet" href="../CSS/comunidade.css">
 
   <!--Script de proteção-->
   <script src="../auth.js"></script>
@@ -23,6 +24,9 @@
   <script src="../JS/livros-padrao.js" defer></script>
   <script src="../JS/usernames.js" defer></script>
   <script src="../JS/livros.js" defer></script>
+  <script src="../JS/social.js" defer></script>
+  <script src="../JS/comunidade.js" defer></script>
+  <script src="../JS/pastas.js" defer></script>
   <script src="../JS/perfil.js" defer></script>
 </head>
 
@@ -30,7 +34,7 @@
 
   <header>
     <nav class="navbar">
-      <a href="../index.html" class="logo">Readeriso<span>.</span></a>
+      <a href="explorar.html" class="logo">Readeriso<span>.</span></a>
 
       <ul class="menu">
         <li><a href="explorar.html">Explorar</a></li>
@@ -55,7 +59,10 @@
       <p class="perfil-email" id="usernameUsuario"></p>
       <p class="hero-descricao" id="bioUsuario"></p>
 
+      <rd-seguidores id="socialPerfil" hidden></rd-seguidores>
+
       <div class="hero-acoes">
+        <button type="button" class="btn-secundario" id="btnPastas">Pastas</button>
         <button type="button" class="btn-principal" data-bs-toggle="modal" data-bs-target="#modalPerfil">Editar perfil</button>
         <button type="button" class="btn-secundario" id="btnSair">Sair da conta</button>
       </div>
@@ -87,6 +94,17 @@
         <strong id="totalFavoritos">00</strong>
         <span>Favoritos</span>
       </div>
+    </section>
+
+    <section class="secao" id="secaoPastas" hidden>
+      <div class="secao-cabecalho"><h2>Pastas<span>.</span></h2></div>
+      <div class="lista-historias" id="gradePastas"></div>
+    </section>
+
+    <section class="secao" id="lidos">
+      <div class="secao-cabecalho"><h2>Lidos<span>.</span></h2>
+        <label id="opcaoLidos" hidden><input type="checkbox" id="mostrarLidos"> Mostrar no meu perfil público</label></div>
+      <div class="lista-historias" id="gradeLidos"></div>
     </section>
 
     <section class="secao" id="secaoHistoriasAutor" hidden>
@@ -186,7 +204,7 @@
     <div class="footer-conteudo">
 
       <div class="footer-marca">
-        <a href="../index.html" class="logo">Readeriso<span>.</span></a>
+        <a href="explorar.html" class="logo">Readeriso<span>.</span></a>
         <p>Explorando a literatura!</p>
       </div>
 

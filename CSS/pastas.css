@@ -1,0 +1,11 @@
+.linha { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin: 1rem 0; }
+.linha .campo { width: auto; flex: 1 1 12rem; max-width: 100%; }
+#pastas h2 { margin-top: 2rem; }
+#pastas .card-historia h3 { overflow-wrap: anywhere; }
+
+/* Tema escuro também nas listas e campos nativos */
+:root { color-scheme: dark; }
+#pastas .painel { margin: 1.5rem 0; padding: 28px; background: var(--bg-card); border: 1px solid var(--borda); border-top: 4px solid var(--vermelho); border-radius: 8px; }
+#pastas .painel h2 { margin-top: 0; }
+#pastas h3 { margin-top: 2rem; }
+.rd-janela .campo { background: var(--bg); }

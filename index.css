@@ -25,11 +25,17 @@
 :root[data-tema="cereja"] { --bg:#1a0910; --bg-nav:#12070b; --bg-card:#280e18; --borda:#5c1b32; --vermelho:#9d2047; --vermelho-escuro:#781735; --destaque:#f47a9c; --bg-hero:linear-gradient(135deg,#1a0910 0%,#280d18 60%,#401126 100%); --sombra-destaque:rgba(157,32,71,.32); }
 :root[data-tema="ghost-roxo"] { --bg:#100b20; --bg-nav:#0a0816; --bg-card:#1a1230; --borda:#533782; --vermelho:#7243c0; --vermelho-escuro:#58339a; --destaque:#dfcaff; --bg-hero:linear-gradient(135deg,#100b20 0%,#1c1233 58%,#31194a 100%); --sombra-destaque:rgba(155,98,255,.48); }
 :root[data-tema="ghost-neon"] { --bg:#07130f; --bg-nav:#050d0a; --bg-card:#0d2019; --borda:#1b6047; --vermelho:#167b55; --vermelho-escuro:#105d40; --destaque:#a5ffe0; --bg-hero:linear-gradient(135deg,#07130f 0%,#0b2118 58%,#103a2b 100%); --sombra-destaque:rgba(49,233,154,.42); }
+:root[data-tema="ghost-azul"] { --bg:#09101f; --bg-nav:#070c18; --bg-card:#101a30; --borda:#2c4a82; --vermelho:#2f66c4; --vermelho-escuro:#244f9a; --destaque:#c4dbff; --bg-hero:linear-gradient(135deg,#09101f 0%,#111c34 58%,#19305a 100%); --sombra-destaque:rgba(77,141,255,.46); }
+:root[data-tema="ghost-vermelho"] { --bg:#170a0c; --bg-nav:#100708; --bg-card:#241014; --borda:#822c36; --vermelho:#c02f3f; --vermelho-escuro:#962431; --destaque:#ffc9ce; --bg-hero:linear-gradient(135deg,#170a0c 0%,#261015 58%,#4a1922 100%); --sombra-destaque:rgba(255,77,94,.46); }
 
 :root[data-tema="ghost-roxo"] .btn-principal,
-:root[data-tema="ghost-neon"] .btn-principal { box-shadow:0 0 16px var(--sombra-destaque); }
+:root[data-tema="ghost-neon"] .btn-principal,
+:root[data-tema="ghost-azul"] .btn-principal,
+:root[data-tema="ghost-vermelho"] .btn-principal { box-shadow:0 0 16px var(--sombra-destaque); }
 :root[data-tema="ghost-roxo"] .sobretitulo,
-:root[data-tema="ghost-neon"] .sobretitulo { text-shadow:0 0 12px var(--sombra-destaque); }
+:root[data-tema="ghost-neon"] .sobretitulo,
+:root[data-tema="ghost-azul"] .sobretitulo,
+:root[data-tema="ghost-vermelho"] .sobretitulo { text-shadow:0 0 12px var(--sombra-destaque); }
 :root[data-tema]:not([data-tema="original"]) .sobretitulo,
 :root[data-tema]:not([data-tema="original"]) .hero h1 span,
 :root[data-tema]:not([data-tema="original"]) .logo span,
@@ -700,6 +706,45 @@ select.campo {
   background-color: var(--vermelho);
   border-color: var(--vermelho);
 }
+
+.filtros-ativos { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
+.filtro-ativo {
+  border: 1px solid var(--vermelho);
+  border-radius: 24px;
+  padding: 6px 12px;
+  color: #fff;
+  background: rgba(153, 0, 0, .18);
+  cursor: pointer;
+}
+.filtro-ativo span[aria-hidden="true"] { margin-left: 6px; font-size: 1.1em; }
+
+/* Etiquetas de tags */
+.lista-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; }
+.lista-tags .tag {
+  max-width: 100%;
+  padding: 1px 9px;
+  font-size: 0.75rem;
+  line-height: 1.6;
+  color: var(--texto-suave);
+  overflow-wrap: anywhere;
+  background: transparent;
+  border: 1px solid var(--borda);
+  border-radius: 4px;
+}
+button.tag:hover, button.tag[aria-pressed="true"] { color: #ffffff; border-color: var(--vermelho); }
+button.tag[aria-pressed="true"] { background: var(--vermelho); }
+
+/* Campos de gêneros e tags (editor e nova história) */
+.opcoes-genero { display: flex; flex-wrap: wrap; gap: 8px; }
+.ajuda-campo { margin: 6px 0 0; font-size: 0.8rem; color: var(--texto-suave); }
+.tags-editaveis:not(:empty) { margin-bottom: 8px; }
+.tags-editaveis .tag { display: inline-flex; align-items: center; padding: 0; }
+.tags-editaveis .tag.em-edicao { border-color: var(--destaque); }
+.tags-editaveis button { min-height: 32px; padding: 2px 9px; color: inherit; overflow-wrap: anywhere; background: none; border: 0; }
+.tags-editaveis button + button { min-width: 32px; font-size: 1.1rem; }
+.entrada-tag { display: flex; gap: 8px; }
+.entrada-tag .campo { flex: 1; min-width: 0; }
+.entrada-tag .btn-secundario { flex-shrink: 0; width: auto; min-width: 0; padding: 8px 16px; }
 
 /* Capa dentro dos cards de história */
 .card-historia {

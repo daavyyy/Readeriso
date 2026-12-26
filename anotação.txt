@@ -1,14 +1,35 @@
 git pull --no-rebase origin main
    
+Login com google/email e redefinir a senha
+Deixar mais subjutivo a biblioteca publica e remover a privada e rascunho (no escrever ja mostra as obras publicadas)
+Pesquisa de obras na biblioteca publica
+Adicionar mais de um genero por livro
+Adicionar tags
+Comentarios
+Obras demonstrativa atualizar periodicamente com as melhores obras (visto, favorito e popular - visualização e curtidos mais altos)
+Prints novas
+Contato
+Seguir perfil e mostrar numero de seguidores
+A leitura do livro ser em tela toda, podendo ser na mesma aba ainda, porem ela toda, e nao so embaixo, adicionar botao para fechar a janela de leitura
+Não mostrar email do usuario no perfil (sendo necessario somente para a criação da conta e redefinição de senha), na era do cadastro definir (alem do email e senha) nome de usuario QUE NAO PODE TER @ DUAS PESSOAS COM O MESMO NOME DE USUARIO e mostrar o username no perfil (+ nome de exibição, igual ja esta presente) pesquisar pelo nome de exibição e username
 
-  IDEIAS A SEREM POSTAS:
+Corrigir botao de subtitulo, lista e citação nao acender quando apertado, adicionar a opção de mais tamanho de fonte (h1, h2, h3)
+Caso alguma muadnça seja feita e precise mudar alguma imagem ou texto na aba, tambem fazer.
 
--acessar perfil de usuarios e mostrar o que escreveram (o mais rapido possivel)
--classificações do livro no explorar {recentes, mais visto, mais curtido} (o mais rapido possivel)
 
+
+
+
+
+
+
+
+
+
+
+ IDEIAS A SEREM POSTAS:
 
 -comentarios (quando puderr)
--temas de cores para o site (quando puderr)
 -analisar o genero mais lido pelo usuario e por no perfil (quando puder)
 
 -aba nova nos sites, para apps (pode esperar)

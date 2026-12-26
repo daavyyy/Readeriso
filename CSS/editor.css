@@ -61,6 +61,12 @@
   gap: 20px;
 }
 
+.editor-classificacao {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 20px;
+}
+
 .editor-dados textarea.campo {
   min-height: 52px;
 }
@@ -266,7 +272,7 @@
   overflow-y: auto;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  font-family: Georgia, "Times New Roman", serif;
+ 
   font-size: 1.1rem;
   line-height: 1.9;
   color: var(--texto);
@@ -489,3 +495,6 @@
   height: auto;
   border-radius: 6px;
 }
+#textoCapitulo h1 { font-size: 2rem; }
+#textoCapitulo h2 { font-size: 1.5rem; }
+#textoCapitulo h3 { font-size: 1.2rem; }
