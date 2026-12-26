@@ -40,6 +40,22 @@
       return;
     }
 
+    function mostrarPastas(pastas) {
+      const nomes = { publica: "Pública", privada: "Privada", compartilhada: "Compartilhada" };
+      document.getElementById("gradePastas").innerHTML = pastas.map(p => `<article class="card-historia">
+        <p class="genero">${nomes[p.visibilidade]}</p><h3>${escapar(p.nome)}</h3>
+        <p class="descricao-historia">${p.livros.length} livro(s)${p.categoria ? ` · ${escapar(p.categoria)}` : ""}</p>
+        <a class="link-ver-todas" href="pastas.html?p=${encodeURIComponent(p.id)}">Abrir</a></article>`).join("")
+        || '<p class="sem-resultado">Nenhuma pasta ainda. Toque em “Pastas” para criar a primeira.</p>';
+    }
+
+    function mostrarLidos(livros) {
+      document.getElementById("gradeLidos").innerHTML = livros.map(l => `<article class="card-historia">
+        <p class="genero">${escapar(R.textoGeneros(l))}</p><h3>${escapar(l.titulo)}</h3>
+        <a class="link-ver-todas" href="livro.html?id=${encodeURIComponent(l.id)}">Ver livro</a></article>`).join("")
+        || '<p class="sem-resultado">Nenhum livro marcado como lido.</p>';
+    }
+
     function mostrarPerfilPublico(id) {
       const perfilPublico = R.obterPerfilPublico(id);
       const historias = R.historiasPublicasDoAutor(id);
@@ -48,6 +64,12 @@
         return;
       }
 
+      const lidos = R.lidosDe(R.idPerfilPublico(id));
+      mostrarLidos(lidos);
+      document.getElementById("lidos").hidden = !lidos.length;
+      const publicas = window.ReaderisoPastas.publicasDe(R.idPerfilPublico(id));
+      mostrarPastas(publicas);
+      document.getElementById("secaoPastas").hidden = !publicas.length;
       document.title = `Readeriso | ${perfilPublico.nome}`;
       document.getElementById("nomeUsuario").textContent = perfilPublico.nome;
       document.getElementById("avatar").innerHTML = R.avatarHTML(perfilPublico.nome, perfilPublico.foto);
@@ -56,6 +78,7 @@
       const arroba = document.getElementById("emailUsuario");
       arroba.textContent = perfilPublico.username ? `@${perfilPublico.username}` : "";
       arroba.hidden = !perfilPublico.username;
+      document.getElementById("socialPerfil").setAttribute("perfil", id);
       document.getElementById("modalPerfil").remove();
       document.querySelector(".hero-acoes").hidden = true;
       document.getElementById("secaoDestaques").hidden = true;
@@ -79,10 +102,12 @@
           <a class="capa-historia${livro.capa ? "" : " sem-capa"}" href="biblioteca.html?ler=${encodeURIComponent(livro.id)}" aria-label="Ler ${escapar(livro.titulo)}">
             ${livro.capa ? `<img src="${escapar(livro.capa)}" alt="Capa de ${escapar(livro.titulo)}" loading="lazy">` : "<span aria-hidden=\"true\">▧</span>"}
           </a>
-          <p class="genero">${escapar(livro.genero.toUpperCase())}</p>
+          <p class="genero">${escapar(R.textoGeneros(livro))}</p>
           <h3><a href="biblioteca.html?ler=${encodeURIComponent(livro.id)}">${escapar(livro.titulo)}</a></h3>
           <p class="descricao-historia">${escapar(livro.descricao || "Sem descrição.")}</p>
+          ${R.tagsHTML(livro.tags)}
           <p class="stats-livro">${R.textoEstatisticas(livro.id)}</p>
+          <rd-interacoes obra="${escapar(livro.id)}"></rd-interacoes>
           <a href="biblioteca.html?ler=${encodeURIComponent(livro.id)}" class="link-ver-todas">Ler ↗</a>
         </article>`).join("");
       document.getElementById("semHistoriasAutor").hidden = historias.length > 0;
@@ -138,10 +163,12 @@
               ${favorito ? "♥" : "♡"}
             </button>
           </div>
-          <p class="genero">${escapar(livro.genero.toUpperCase())}</p>
+          <p class="genero">${escapar(R.textoGeneros(livro))}</p>
           <h3>${escapar(livro.titulo)}</h3>
           <p class="descricao-historia">${escapar(livro.descricao)}</p>
-          <p class="autor-historia">${escapar(livro.autor)}</p>
+          ${R.tagsHTML(livro.tags)}
+          <p class="autor-historia">${escapar(livro.autor)}${livro.autorUsuario ? `<small class="arroba">@${escapar(livro.autorUsuario)}</small>` : ""}</p>
+          <rd-interacoes obra="${escapar(livro.id)}"></rd-interacoes>
           <a href="${escapar(livro.link)}" class="link-ver-todas">Ler ↗</a>
         </article>
       `;
@@ -241,8 +268,35 @@
     // Sair da conta (função do auth.js)
     document.getElementById("btnSair").addEventListener("click", sairDaConta);
 
+    document.getElementById("socialPerfil").setAttribute("perfil", R.referenciaPerfilPublico(R.idUsuario()));
     mostrarPerfil();
     mostrarLivros();
+
+    mostrarLidos(R.lidosDe(R.idUsuario()));
+    const mostrar = document.getElementById("mostrarLidos");
+    document.getElementById("opcaoLidos").hidden = false;
+    mostrar.checked = !R.lidosOcultos(R.idUsuario());
+    mostrar.addEventListener("change", () => R.ocultarLidos(!mostrar.checked));
+
+    const P = window.ReaderisoPastas;
+    document.getElementById("secaoPastas").hidden = false;
+    mostrarPastas(P.minhas());
+    document.getElementById("btnPastas").addEventListener("click", () => {
+      const janela = document.createElement("dialog");
+      janela.className = "rd-janela";
+      janela.innerHTML = `<form><h2 class="fs-5">Nova pasta</h2>
+        <input class="campo" name="nome" placeholder="Nome da pasta" maxlength="60" required aria-label="Nome da pasta">
+        <input class="campo mt-2" name="categoria" placeholder="Categoria (opcional)" maxlength="40" aria-label="Categoria">
+        <div class="janela-acoes"><button type="button" class="btn-secundario">Cancelar</button><button class="btn-principal">Criar pasta</button></div></form>`;
+      janela.querySelector("[type=button]").onclick = () => janela.close();
+      janela.querySelector("form").onsubmit = ev => {
+        ev.preventDefault();
+        if (P.criar(ev.target.nome.value, ev.target.categoria.value)) { mostrarPastas(P.minhas()); janela.close(); }
+      };
+      janela.onclose = () => janela.remove();
+      document.body.append(janela);
+      janela.showModal();
+    });
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", iniciar);

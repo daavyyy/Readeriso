@@ -4,12 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0a0a0a">
-  <meta name="description" content="Suas histórias, rascunhos e leituras no Readeriso.">
+  <meta name="description" content="Biblioteca pública do Readeriso: descubra e leia histórias publicadas por quem escreve aqui.">
   <script src="../JS/temas.js"></script>
-  <title>Readeriso | Biblioteca</title>
+  <title>Readeriso | Biblioteca pública</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="../index.css">
   <link rel="stylesheet" href="../CSS/biblioteca.css">
+  <link rel="stylesheet" href="../CSS/comunidade.css">
 
   <!--Script de proteção-->
   <script src="../auth.js"></script>
@@ -22,6 +23,8 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" defer></script>
   <script src="../JS/livros-padrao.js" defer></script>
   <script src="../JS/livros.js" defer></script>
+  <script src="../JS/social.js" defer></script>
+  <script src="../JS/comunidade.js" defer></script>
   <script src="../JS/biblioteca.js" defer></script>
 </head>
 
@@ -29,7 +32,7 @@
 
   <header>
     <nav class="navbar">
-      <a href="../index.html" class="logo">Readeriso<span>.</span></a>
+      <a href="explorar.html" class="logo">Readeriso<span>.</span></a>
 
       <ul class="menu">
         <li><a href="explorar.html">Explorar</a></li>
@@ -44,20 +47,37 @@
   <main>
 
     <section class="hero hero-pagina">
-      <p class="sobretitulo">SEU ESPAÇO LITERÁRIO</p>
+      <p class="sobretitulo">BIBLIOTECA PÚBLICA</p>
 
-      <h1>Minha <span>biblioteca.</span></h1>
+      <h1>Descubra sua próxima <span>leitura.</span></h1>
 
       <p class="hero-descricao">
-        Suas histórias, suas ideias e mundos esperando para serem descobertos.
+        Histórias publicadas por quem escreve no Readeriso. Escolha um livro, conheça o autor e comece a ler.
       </p>
 
-      <!-- Abas: publicadas / rascunhos -->
-      <div class="filtros" id="abas">
-        <button type="button" class="filtro ativo" data-tipo="publicados">Minhas publicadas</button>
-        <button type="button" class="filtro" data-tipo="todos">Todas as publicadas</button>
-        <button type="button" class="filtro" data-tipo="rascunhos">Rascunhos</button>
+      <form class="busca-biblioteca" id="formBusca" role="search">
+        <div class="campo-busca">
+          <input id="campoBusca" class="campo" type="search" placeholder="Pesquisar obras" aria-label="Pesquisar obras por título, autor ou descrição" autocomplete="off" enterkeyhint="search">
+          <button type="button" class="btn-limpar-busca" id="btnLimparTexto" aria-label="Limpar pesquisa" hidden>×</button>
+        </div>
+        <button type="button" class="filtro btn-filtros" id="btnFiltros" aria-expanded="false" aria-controls="painelFiltros">Filtros</button>
+      </form>
+
+      <div class="painel-filtros" id="painelFiltros" hidden>
+        <fieldset>
+          <legend class="rotulo">GÊNEROS</legend>
+          <div class="filtros" id="filtrosGenero"></div>
+        </fieldset>
+        <fieldset id="grupoTags">
+          <legend class="rotulo">TAGS</legend>
+          <input type="search" class="campo busca-tags" id="buscaTags" placeholder="Procurar tag" aria-label="Procurar tag" autocomplete="off" hidden>
+          <div class="lista-filtro-tags" id="filtrosTags"></div>
+        </fieldset>
+        <p class="ajuda-campo">Mostra obras com qualquer um dos gêneros marcados e, se houver tags marcadas, com qualquer uma delas.</p>
       </div>
+
+      <div class="filtros-ativos" id="filtrosAtivos" role="group" aria-label="Filtros ativos" hidden></div>
+      <a href="pastas.html" class="btn-secundario">Minhas pastas</a>
     </section>
 
     <section class="secao leituras-andamento" id="secaoEmAndamento" hidden>
@@ -65,49 +85,22 @@
       <div class="lista-historias" id="listaEmAndamento"></div>
     </section>
 
-    <!-- Leitura de uma história (aberta pelo botão "Ler") -->
-    <section class="secao leitura" id="painelLeitura" hidden>
-      <article class="leitura-conteudo">
-        <button type="button" class="btn-secundario" id="btnFecharLeitura">← Voltar para a biblioteca</button>
-
-        <p class="sobretitulo" id="leituraGenero"></p>
-        <h2 id="leituraTitulo"></h2>
-        <p class="secao-descricao" id="leituraDescricao"></p>
-        <div class="leitura-meta">
-        <span class="leitura-autor">
-          <span class="autor-avatar" id="leituraAutorAvatar" aria-hidden="true"></span>
-          <a id="leituraAutor" class="leitura-autor-link" href="perfil.html"></a>
-        </span>
-
-        <span class="stats-livro" id="leituraStats" hidden></span>
-
-        <button type="button" class="btn-favorito-leitura" id="btnFavoritarLeitura" aria-pressed="false" hidden>♡ Favoritar</button>
-        </div>
-        <nav class="navegacao-capitulos" aria-label="Navegação entre capítulos">
-          <button type="button" class="btn-secundario" id="btnCapituloAnterior">← Capítulo anterior</button>
-          <span id="capituloAtual" aria-live="polite"></span>
-          <button type="button" class="btn-principal" id="btnProximoCapitulo">Próximo capítulo →</button>
-        </nav>
-        <div id="leituraCapitulos"></div>
-      </article>
-    </section>
-
     <section class="secao" id="secaoLivros">
       <div class="secao-cabecalho">
         <div>
-          <p class="sobretitulo">SUA ESTANTE</p>
-          <h2 id="tituloLista">Publicadas<span>.</span></h2>
-          <p class="secao-descricao" id="contadorLivros">0 histórias</p>
+          <p class="sobretitulo">ACERVO</p>
+          <h2 id="tituloLista">Obras publicadas<span>.</span></h2>
+          <p class="secao-descricao" id="contadorLivros" role="status">0 histórias</p>
         </div>
 
-        <a href="escritor.html" class="link-ver-todas">+ Criar história ↗</a>
+        <a href="explorar.html" class="link-ver-todas">Explorar com mais filtros ↗</a>
       </div>
 
       <div class="lista-historias" id="listaLivros"></div>
 
       <div class="sem-resultado" id="mensagemVazia" hidden>
-        <p>Sua estante está esperando. Crie sua primeira história e ela aparecerá aqui.</p>
-        <a href="escritor.html" class="btn-principal">Começar a escrever</a>
+        <p id="textoVazio">Ainda não há histórias publicadas.</p>
+        <button type="button" class="btn-principal" id="btnLimparBusca" hidden>Limpar pesquisa e filtros</button>
       </div>
     </section>
 
@@ -117,7 +110,7 @@
     <div class="footer-conteudo">
 
       <div class="footer-marca">
-        <a href="../index.html" class="logo">Readeriso<span>.</span></a>
+        <a href="explorar.html" class="logo">Readeriso<span>.</span></a>
         <p>Explorando a literatura!</p>
       </div>
 
@@ -148,6 +141,49 @@
       <p>© 2026 Readeriso. Todos os direitos reservados.</p>
     </div>
   </footer>
+
+  <!-- Leitura em tela inteira (aberta pelo botão "Ler") -->
+  <section class="leitor" id="painelLeitura" role="dialog" aria-modal="true" aria-labelledby="leituraBarraTitulo" tabindex="-1" hidden>
+    <div class="leitor-barra">
+      <button type="button" class="leitor-botao" id="btnFecharLeitura">✕ Fechar</button>
+      <p class="leitor-posicao">
+        <span id="leituraBarraTitulo"></span>
+        <span id="capituloAtual" aria-live="polite"></span>
+      </p>
+      <button type="button" class="leitor-botao btn-favorito-leitura" id="btnFavoritarLeitura" aria-pressed="false" hidden><span aria-hidden="true">♡</span> <span class="texto-favorito">Favoritar</span></button>
+    </div>
+
+    <article class="leitor-conteudo">
+      <div class="leitor-abertura" id="leituraAbertura">
+        <p class="sobretitulo" id="leituraGenero"></p>
+        <h2 id="leituraTitulo"></h2>
+        <p class="leitor-sinopse" id="leituraDescricao"></p>
+        <div class="leitor-tags" id="leituraTags"></div>
+        <div class="leitura-meta">
+          <span class="leitura-autor">
+            <span class="autor-avatar" id="leituraAutorAvatar" aria-hidden="true"></span>
+            <a id="leituraAutor" class="leitura-autor-link" href="perfil.html"></a>
+          </span>
+          <span class="stats-livro" id="leituraStats" hidden></span>
+        </div>
+      </div>
+
+      <div id="leituraCapitulos"></div>
+
+      <nav class="navegacao-capitulos" id="navegacaoCapitulos" aria-label="Navegação entre capítulos">
+        <button type="button" class="btn-secundario" id="btnCapituloAnterior">← Capítulo anterior</button>
+        <button type="button" class="btn-principal" id="btnProximoCapitulo">Próximo capítulo →</button>
+      </nav>
+
+      <p class="text-center my-4"><button type="button" class="btn-secundario" id="btnLido">Marcar como lido</button></p>
+
+      <section class="rd-comunidade" id="leituraComunidade" aria-label="Curtidas, avaliação e comentários">
+        <h3>Sobre este capítulo</h3>
+        <rd-interacoes id="leituraInteracoes" completo></rd-interacoes>
+        <rd-comentarios id="leituraComentarios"></rd-comentarios>
+      </section>
+    </article>
+  </section>
 
 </body>
 </html>

@@ -1,12 +1,6 @@
 // explorar.js — busca e filtros das histórias (livros fixos + publicadas de todas as contas)
 // Os livros fixos ficam em livros-padrao.js; o catálogo vem de livros.js (Readeriso.catalogo).
 
-// Mesmos gêneros do editor (sem "Yaoi")
-const GENEROS = [
-  "Fantasia", "Aventura", "Romance", "Ficção científica",
-  "Terror", "Drama", "Comédia", "Mistério", "Outro"
-];
-
 document.addEventListener("DOMContentLoaded", () => {
   const R = window.Readeriso;
   const escapar = R.escaparHTML;
@@ -53,19 +47,21 @@ document.addEventListener("DOMContentLoaded", () => {
         <a class="capa-historia${h.capa ? "" : " sem-capa"}" href="${escapar(h.link)}" aria-label="Ler ${escapar(h.titulo)}">
           ${h.capa ? `<img src="${escapar(h.capa)}" alt="Capa de ${escapar(h.titulo)}" loading="lazy">` : "▧"}
         </a>
-        <p class="genero">${escapar(h.genero.toUpperCase())}</p>
+        <p class="genero">${escapar(R.textoGeneros(h))}</p>
         <p class="status-obra">${statusTexto}</p>
         <h3><a href="${escapar(h.link)}">${escapar(h.titulo)}</a></h3>
         <p class="descricao-historia">${escapar(h.descricao)}</p>
-        <p class="autor-historia">Escrito por <a href="perfil.html?usuario=${encodeURIComponent(h.autorRef)}">${escapar(h.autor)}</a></p>
+        ${R.tagsHTML(h.tags)}
+        <p class="autor-historia">Escrito por <a href="perfil.html?usuario=${encodeURIComponent(h.autorRef)}">${escapar(h.autor)}</a>${h.autorUsuario ? `<small class="arroba">@${escapar(h.autorUsuario)}</small>` : ""}</p>
         ${stats}
+        <rd-interacoes obra="${escapar(h.id)}"></rd-interacoes>
         ${selo}
       </article>
     `;
   }
 
   // ===== Filtros de gênero =====
-  const generos = GENEROS;
+  const generos = R.GENEROS;
 
   filtros.innerHTML = generos.map(g => `
     <button type="button" class="filtro" data-genero="${escapar(g)}" aria-pressed="false">
@@ -109,7 +105,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const termos = termo.split(/\s+/).map(p => p.replace(/^@+/, "")).filter(Boolean);
     const encontradas = historiasUnicas.map((historia, indice) => ({ historia, indice })).filter(({ historia: h }) => {
-      const doGenero = !generosAtivos.size || generosAtivos.has(h.genero);
+      const doGenero = !generosAtivos.size || h.generos.some(g => generosAtivos.has(g));
       const doStatus = !statusAtivos.size || statusAtivos.has(h.status || "em-andamento");
       const alvoBusca = normalizar(`${h.titulo} ${h.autor} ${h.autorUsuario}`);
       const doTermo = termos.every(palavra => alvoBusca.includes(palavra));
@@ -124,8 +120,9 @@ document.addEventListener("DOMContentLoaded", () => {
       let diferenca = 0;
       if (classificacao.value === "visualizacoes") {
         diferenca = valorContador(R.contarVisualizacoes, b.historia.id) - valorContador(R.contarVisualizacoes, a.historia.id);
-      } else if (classificacao.value === "favoritos") {
-        diferenca = valorContador(R.contarFavoritos, b.historia.id) - valorContador(R.contarFavoritos, a.historia.id);
+      } else if (classificacao.value === "curtidas") {
+        const total = id => window.ReaderisoSocial.curtidas(id).total;
+        diferenca = valorContador(total, b.historia.id) - valorContador(total, a.historia.id);
       } else if (classificacao.value === "popularidade") {
         const popularidade = h => valorContador(R.contarVisualizacoes, h.id) + valorContador(R.contarFavoritos, h.id);
         diferenca = popularidade(b.historia) - popularidade(a.historia);

@@ -9,7 +9,6 @@
   <title>Readeriso | Sites</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="../index.css">
-  <link rel="stylesheet" href="../CSS/explorar.css">
   <link rel="stylesheet" href="../CSS/sites.css">
 
   <!--Script de proteção-->
@@ -19,16 +18,14 @@
       protegerPagina();
     }
   </script>
-
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" defer></script>
   <script src="../JS/sites.js" defer></script>
 </head>
 
-<body>
+<body class="pg-sites">
 
   <header>
     <nav class="navbar">
-      <a href="../index.html" class="logo">Readeriso<span>.</span></a>
+      <a href="explorar.html" class="logo">Readeriso<span>.</span></a>
 
       <ul class="menu">
         <li><a href="explorar.html">Explorar</a></li>
@@ -41,41 +38,28 @@
   </header>
 
   <main>
-
-    <section class="hero hero-pagina">
-      <p class="sobretitulo">LEITURA ALÉM DAQUI</p>
-
-      <h1>Sites para <span>ler.</span></h1>
-
-      <p class="hero-descricao">
-        Plataformas para ler, descobrir e compartilhar histórias.
-      </p>
-
-      <form class="busca" id="formBusca" role="search">
-        <input id="campoBusca" class="campo" type="search" placeholder="Pesquise um site" aria-label="Pesquisar sites" autocomplete="off">
-      </form>
+    <section class="s-topo">
+      <div>
+        <h1>Sites para <span>ler.</span></h1>
+        <p class="s-intro">Leitura além daqui. Plataformas para ler, descobrir e compartilhar histórias.</p>
+        <form id="formBusca" role="search">
+          <input id="campoBusca" type="search" placeholder="Pesquise um site" aria-label="Pesquisar sites" autocomplete="off">
+        </form>
+      </div>
     </section>
 
-    <section class="secao">
-      <div class="secao-cabecalho">
+    <nav class="s-filtros" id="filtros" aria-label="Filtrar por categoria"></nav>
+
+    <section class="s-conteudo">
+      <div class="s-cabecalho">
         <div>
-          <p class="sobretitulo">POR CATEGORIA</p>
           <h2 id="tituloSites">Todos os sites<span>.</span></h2>
-          <p class="secao-descricao" id="descricaoSites"></p>
+          <p id="descricaoSites" aria-live="polite"></p>
         </div>
-
-        <a href="explorar.html" class="link-ver-todas">← Voltar ao Explorar</a>
+        <a href="explorar.html">← Voltar ao Explorar</a>
       </div>
-
-      <!-- Accordion do Bootstrap, montado pelo sites.js -->
-      <div class="accordion" id="accordionSites" data-bs-theme="dark"></div>
-
-      <!-- Resultados da busca -->
-      <div class="sites-grid" id="resultadosBusca" hidden></div>
-
-      <p class="sem-resultado" id="semResultado" hidden>
-        Nenhum site encontrado. Tente outro termo.
-      </p>
+      <div id="listaSites"></div>
+      <p class="sem-resultado" id="semResultado" hidden>Nenhum site encontrado. Tente outro termo.</p>
     </section>
 
   </main>
@@ -84,7 +68,7 @@
     <div class="footer-conteudo">
 
       <div class="footer-marca">
-        <a href="../index.html" class="logo">Readeriso<span>.</span></a>
+        <a href="explorar.html" class="logo">Readeriso<span>.</span></a>
         <p>Explorando a literatura!</p>
       </div>
 

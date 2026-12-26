@@ -27,6 +27,41 @@
   // de livros-padrao.js (window.LIVROS_PADRAO).
   const livrosDemo = [];
 
+  // ===== Gêneros e tags =====
+  // Lista única de gêneros predefinidos, usada por todas as telas
+  const GENEROS = Object.freeze([
+    "Fantasia", "Aventura", "Romance", "Ficção científica",
+    "Terror", "Drama", "Comédia", "Mistério", "Suspense", "Ação", "Policial",
+    "Sobrenatural", "Distopia", "Histórico", "Jovem adulto", "Infantil", "Poesia",
+    "Conto", "Crônica", "Fanfic", "Biografia", "Autoajuda", "Religioso", "Outro"
+  ]);
+  const TAGS = Object.freeze(["magia", "dragões", "reinos", "vampiros", "escola", "amizade", "família",
+    "amor proibido", "inimigos a amantes", "primeiro amor", "superação", "viagem no tempo", "espaço",
+    "futuro", "apocalipse", "investigação", "segredos", "vingança", "guerra", "mitologia", "heróis", "vida real"]);
+  const MAX_TAGS = 15;
+  const MAX_TAMANHO_TAG = 30;
+
+  // Comparação de tags sem diferenciar maiúsculas de minúsculas
+  const chaveTag = tag => String(tag).toLocaleLowerCase("pt-BR");
+  const limparTag = tag => String(tag ?? "").replace(/\s+/g, " ").replace(/^[#\s]+/, "").slice(0, MAX_TAMANHO_TAG).trim();
+
+  function normalizarTags(tags) {
+    const unicas = new Map();
+    (Array.isArray(tags) ? tags : []).forEach(item => {
+      const tag = typeof item === "string" ? limparTag(item) : "";
+      if (tag && !unicas.has(chaveTag(tag))) unicas.set(chaveTag(tag), tag);
+    });
+    return TAGS.filter(t => unicas.has(chaveTag(t))).slice(0, MAX_TAGS);
+  }
+
+  // Obras antigas têm só "genero" (texto); as novas têm a lista "generos"
+  function normalizarGeneros(generos, genero) {
+    const limpar = lista => [...new Set(lista.map(g => String(g ?? "").trim()).filter(Boolean))];
+    let lista = limpar(Array.isArray(generos) ? generos : []);
+    if (!lista.length) lista = limpar([genero]);
+    return lista.length ? lista : ["Outro"];
+  }
+
   function timestamp(valor, padrao) {
     if (typeof valor === "number" && Number.isFinite(valor)) return valor;
     if (typeof valor === "string" && valor.trim()) {
@@ -55,13 +90,17 @@
 
     const agora = Date.now();
     const capitulosOriginais = Array.isArray(livro.capitulos) ? livro.capitulos : [];
-    const capitulos = capitulosOriginais.map((capitulo, indice) => normalizarCapitulo(capitulo, indice));
+    const capitulos = capitulosOriginais.map((c, i) => normalizarCapitulo({ ...c, id: c?.id || `cap-p${i}` }, i));
+
+    const generos = normalizarGeneros(livro.generos, livro.genero ?? livro.gênero);
 
     return {
       id: String(id),
       titulo: String(livro.titulo ?? livro.title ?? "").trim(),
       descricao: String(livro.descricao ?? livro.description ?? ""),
-      genero: String(livro.genero ?? livro.gênero ?? "Outro").trim() || "Outro",
+      genero: generos[0], // gênero principal (compatibilidade com dados e telas antigas)
+      generos,
+      tags: normalizarTags(livro.tags),
       publicada: livro.publicada === true || livro.publicado === true || livro.published === true,
       status: ["em-andamento", "concluida"].includes(livro.status) ? livro.status : "em-andamento",
       capitulos: capitulos.length ? capitulos : [normalizarCapitulo({ titulo: "Capítulo 1" }, 0)],
@@ -349,7 +388,7 @@
     return gravarChave(CHAVE_PERFIL, mapa);
   }
 
-  const TEMAS_DISPONIVEIS = new Set(["original", "oceano", "floresta", "lavanda", "rosa", "ambar", "monocromatico", "cereja", "ghost-roxo", "ghost-neon"]);
+  const TEMAS_DISPONIVEIS = new Set(["original", "oceano", "floresta", "lavanda", "rosa", "ambar", "monocromatico", "cereja", "ghost-roxo", "ghost-neon", "ghost-azul", "ghost-vermelho"]);
 
   function salvarTema(tema) {
     const conta = usuarioAtual();
@@ -445,11 +484,31 @@
     return gravarChave(CHAVE_PROGRESSO, mapa);
   }
 
+  const CHAVE_LIDOS = "readeriso:lidos", CHAVE_LIDOS_OCULTOS = "readeriso:lidosOcultos";
+  const marcasDe = usuario => lerObjeto(CHAVE_LIDOS)[usuario] || {};
+  const ehLido = id => Object.hasOwn(marcasDe(idUsuario()), id);
+  function alternarLido(id) {
+    const usuario = idUsuario(), mapa = lerObjeto(CHAVE_LIDOS);
+    if (!usuario || !obter(id)) return false;
+    mapa[usuario] ||= {};
+    if (mapa[usuario][id]) delete mapa[usuario][id];
+    else mapa[usuario][id] = Date.now();
+    return gravarChave(CHAVE_LIDOS, mapa);
+  }
+  const lidosOcultos = usuario => !!lerObjeto(CHAVE_LIDOS_OCULTOS)[usuario];
+  const ocultarLidos = ocultar => gravarChave(CHAVE_LIDOS_OCULTOS, { ...lerObjeto(CHAVE_LIDOS_OCULTOS), [idUsuario()]: ocultar });
+  // Mais recentes primeiro; quem ocultou não expõe a lista a outras contas
+  function lidosDe(usuario) {
+    if (usuario !== idUsuario() && lidosOcultos(usuario)) return [];
+    return Object.entries(marcasDe(usuario)).sort((a, b) => b[1] - a[1])
+      .map(([id]) => obter(id)).filter(livro => livro?.publicada);
+  }
+
   function leiturasEmAndamento(usuario = idUsuario()) {
     const mapa = lerObjeto(CHAVE_PROGRESSO)[usuario] || {};
     return Object.entries(mapa).map(([id, progresso]) => {
       const livro = obter(id);
-      return livro?.publicada ? { livro, progresso } : null;
+      return livro?.publicada && !Object.hasOwn(marcasDe(usuario), id) ? { livro, progresso } : null;
     }).filter(Boolean).sort((a, b) => b.progresso.atualizadoEm - a.progresso.atualizadoEm);
   }
 
@@ -472,6 +531,8 @@
         autorRef: referenciaPerfilPublico(livro.autorId),
         titulo: livro.titulo,
         genero: livro.genero,
+        generos: livro.generos,
+        tags: livro.tags,
         status: livro.status,
         descricao: livro.descricao || "Sem descrição.",
         autor: autorDe(livro).nome,
@@ -529,6 +590,20 @@
     return escaparHTML((String(nome || "R").charAt(0) || "R").toUpperCase());
   }
 
+  // Linha de gêneros e etiquetas de tags, iguais em todos os cards
+  function textoGeneros(livro) {
+    return normalizarGeneros(livro.generos, livro.genero).join(" · ").toLocaleUpperCase("pt-BR");
+  }
+
+  // Com "clicavel", cada etiqueta vira um botão que filtra por aquela tag
+  function tagsHTML(tags, { clicavel = false } = {}) {
+    const lista = normalizarTags(tags);
+    if (!lista.length) return "";
+    return `<ul class="lista-tags" aria-label="Tags">${lista.map(tag => clicavel
+      ? `<li><button type="button" class="tag" data-tag="${escaparHTML(chaveTag(tag))}" aria-label="Filtrar pela tag ${escaparHTML(tag)}">#${escaparHTML(tag)}</button></li>`
+      : `<li class="tag">#${escaparHTML(tag)}</li>`).join("")}</ul>`;
+  }
+
   // Converte as marcações do editor (**negrito**, *itálico*, __sublinhado__,
   // ## título, - lista, > citação) em HTML para leitura
   function formatarTexto(texto) {
@@ -555,7 +630,8 @@
 
       fecharLista();
 
-      if (/^## /.test(linha)) html.push(`<h4>${inline(linha.slice(3))}</h4>`);
+      const titulo = linha.match(/^(#{1,3}) (.*)/);
+      if (titulo) html.push(`<h4 class="t${titulo[1].length}">${inline(titulo[2])}</h4>`);
       else if (/^&gt; /.test(linha)) html.push(`<blockquote>${inline(linha.slice(5))}</blockquote>`);
       else if (linha.trim()) html.push(`<p>${inline(linha)}</p>`);
       else html.push("<br>");
@@ -567,6 +643,15 @@
 
   window.Readeriso = {
     CHAVE,
+    GENEROS,
+    TAGS,
+    MAX_TAGS,
+    MAX_TAMANHO_TAG,
+    chaveTag,
+    limparTag,
+    normalizarTags,
+    textoGeneros,
+    tagsHTML,
     gerarId,
     novoCapitulo: gerarCapitulo,
     listar,
@@ -599,16 +684,17 @@
     progressoDe,
     salvarProgresso,
     leiturasEmAndamento,
+    ehLido, alternarLido, lidosDe, lidosOcultos, ocultarLidos,
     textoEstatisticas,
     prepararImagem,
 
-    criar({ titulo = "", descricao = "", genero = "Outro" } = {}) {
+    criar({ titulo = "", descricao = "", genero = "Outro", generos, tags } = {}) {
       const dono = idUsuario();
       if (!dono) return null;
 
       const agora = Date.now();
       const livro = normalizar({
-        id: gerarId(), titulo, descricao, genero, publicada: false,
+        id: gerarId(), titulo, descricao, genero, generos, tags, publicada: false,
         autorId: dono, autorNome: usuarioAtual().usuario,
         capitulos: [gerarCapitulo("Capítulo 1", "")],
         criadoEm: agora, atualizadoEm: agora
@@ -654,6 +740,15 @@
       const visualizacoes = lerObjeto(CHAVE_VISUALIZACOES);
       delete visualizacoes[livro.id];
       gravarChave(CHAVE_VISUALIZACOES, visualizacoes);
+
+      // E as interações da comunidade (ver social.js)
+      for (const chave of ["readeriso:curtidas", "readeriso:avaliacoes", "readeriso:comentarios"]) {
+        const dados = lerObjeto(chave);
+        if (dados[livro.id]) {
+          delete dados[livro.id];
+          gravarChave(chave, dados);
+        }
+      }
 
       return gravar(listarTodos().filter(item => item.id !== livro.id));
     }

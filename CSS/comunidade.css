@@ -1,0 +1,73 @@
+/* ===== Readeriso | comunidade.css — usa as variáveis de tema de index.css ===== */
+
+rd-interacoes, rd-comentarios, rd-seguidores { display: block; }
+
+/* Curtida e nota */
+.rd-linha, .rd-avaliar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: .85rem; color: var(--texto-suave); }
+.rd-curtir { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 6px 14px; color: var(--texto); background: transparent; border: 1px solid #555555; border-radius: 20px; }
+.rd-curtir svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.rd-curtir:hover:not(:disabled) { border-color: var(--vermelho); }
+.rd-curtir[aria-pressed="true"] { color: #ffffff; background: var(--vermelho); border-color: var(--vermelho); }
+.rd-curtir:disabled { cursor: default; opacity: .7; }
+.rd-nota i { font-style: normal; font-size: 1.05rem; color: var(--destaque); }
+.rd-nota strong { color: var(--texto); }
+.rd-avaliar { margin-top: 12px; }
+.rd-estrelas button { width: 40px; height: 44px; font-size: 1.7rem; line-height: 1; color: #555555; background: none; border: 0; }
+.rd-estrelas button.cheia { color: var(--destaque); }
+.rd-estrelas button:hover { color: var(--destaque); }
+.rd-propria { margin-top: 10px; font-size: .85rem; color: var(--texto-suave); }
+.rd-texto-botao { min-height: 32px; padding: 2px 4px; font-size: .85rem; color: var(--texto-suave); text-decoration: underline; background: none; border: 0; }
+.rd-texto-botao:hover { color: var(--texto); }
+
+/* Área de comunidade no leitor */
+.rd-comunidade { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--borda); }
+rd-comentarios { margin-top: 36px; }
+rd-comentarios h3 { margin-bottom: 14px; font-size: 1.25rem; color: #ffffff; }
+.rd-qtd { font-weight: 400; color: var(--texto-suave); }
+.rd-novo, .rd-edicao { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; }
+.rd-novo textarea.campo, .rd-edicao textarea.campo { min-height: 90px; }
+.rd-contagem { margin-right: auto; font-size: .78rem; color: var(--texto-suave); }
+.rd-novo button, .rd-edicao button { width: auto; min-width: 0; padding: 9px 20px; font-size: .9rem; }
+.rd-lista { margin: 24px 0 0; padding: 0; }
+.rd-lista li { display: flex; gap: 12px; padding: 16px 0; border-top: 1px solid var(--borda); }
+.rd-corpo { flex: 1; min-width: 0; }
+.rd-corpo p { margin: 0; }
+.rd-meta { font-size: .8rem; color: var(--texto-suave); }
+.rd-meta a { margin-right: 6px; font-size: .95rem; font-weight: bold; color: var(--texto); }
+.rd-texto { margin: 4px 0 !important; white-space: pre-wrap; overflow-wrap: anywhere; }
+.rd-vazio { margin-top: 20px; font-size: .9rem; color: var(--texto-suave); }
+.rd-mais { display: block; margin: 16px auto 0; }
+.rd-avatar { flex: 0 0 40px; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; overflow: hidden; font-weight: bold; color: #ffffff; background: linear-gradient(135deg, var(--vermelho), var(--bg-nav)); border-radius: 50%; }
+.rd-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Perfil */
+rd-seguidores { margin-bottom: 24px; }
+.rd-contagens { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.rd-contagens button { min-height: 40px; padding: 6px 14px; color: var(--texto-suave); background: none; border: 0; border-bottom: 1px solid var(--borda); }
+.rd-contagens button:hover { border-color: var(--vermelho); color: var(--texto); }
+.rd-contagens b { font-size: 1.15rem; color: var(--texto); }
+
+/* Janelas (listas e confirmação) */
+.rd-janela { width: min(420px, calc(100% - 24px)); max-height: 80vh; margin: auto; padding: 20px; overflow-y: auto; color: var(--texto); background: var(--bg-card); border: 1px solid var(--borda); border-radius: 8px; }
+.rd-janela::backdrop { background: rgba(0, 0, 0, .75); }
+.rd-janela .janela-acoes { margin-top: 18px; }
+.rd-janela .janela-acoes button { width: auto; max-width: none; padding: 9px 18px; }
+.rd-janela-topo { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
+.rd-janela-topo h2 { margin: 0; font-size: 1.2rem; }
+.rd-pessoas ul { margin: 0; padding: 0; }
+.rd-pessoas li a { display: flex; align-items: center; gap: 12px; padding: 10px 4px; color: var(--texto); border-bottom: 1px solid var(--borda); }
+.rd-pessoas li a > span:last-child { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.rd-pessoas small { color: var(--texto-suave); }
+
+/* Aviso flutuante (reaproveita .mensagem) */
+.rd-aviso { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); z-index: 2000; width: max-content; max-width: calc(100% - 24px); margin: 0; transform: translateX(-50%); color: var(--texto); background: var(--bg-card) !important; border: 1px solid var(--borda); border-left: 3px solid var(--vermelho); box-shadow: 0 8px 24px rgba(0, 0, 0, .5); }
+.rd-aviso.sucesso { border-left-color: #58c98a; }
+
+@media (max-width: 600px) {
+  .rd-contagem { flex-basis: 100%; }
+}
+
+.rd-ver-livro { color: var(--texto); text-decoration: underline; }
+.rd-respostas { margin: 8px 0 0; padding-left: 4px; }
+.rd-respostas li { padding: 10px 0 0; }
+.rd-texto-botao[aria-pressed="true"] { color: var(--vermelho); }

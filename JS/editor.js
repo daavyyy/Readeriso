@@ -8,7 +8,8 @@
 
     const titulo = $("tituloHistoria");
     const descricao = $("descricaoHistoria");
-    const genero = $("generoHistoria");
+    const generos = window.ReaderisoCampos.seletorGeneros($("generosHistoria"), { minimo: 1, aoMudar: () => marcarAlteracoes() });
+    const tags = window.ReaderisoCampos.editorTags($("tagsHistoria"), { idCampo: "novaTagHistoria", aoMudar: () => marcarAlteracoes() });
     const statusObra = $("statusHistoriaObra");
     const tituloCapitulo = $("tituloCapitulo");
     const textoCapitulo = $("textoCapitulo"); // agora é uma <div contenteditable>
@@ -65,7 +66,7 @@
 
     // Mostra o placeholder só quando não há texto nem lista/citação
     function atualizarPlaceholder() {
-      const vazio = !textoCapitulo.innerText.trim() && !textoCapitulo.querySelector("ul, blockquote, h2, img");
+      const vazio = !textoCapitulo.innerText.trim() && !textoCapitulo.querySelector("ul, blockquote, h1, h2, h3, img");
       textoCapitulo.classList.toggle("vazio", vazio);
     }
 
@@ -79,6 +80,13 @@
 
     // Deixa os botões B / I / U marcados conforme o trecho onde está o cursor
     function atualizarBotoesAtivos() {
+      const no = window.getSelection().anchorNode;
+      const elemento = no?.nodeType === 1 ? no : no?.parentElement;
+      ["h1", "h2", "h3", "quote", "list"].forEach(formato => {
+        const seletor = { quote: "blockquote", list: "ul" }[formato] || formato;
+        const achado = elemento?.closest(seletor);
+        document.querySelector(`[data-format="${formato}"]`).setAttribute("aria-pressed", String(!!achado && textoCapitulo.contains(achado)));
+      });
       ["bold", "italic", "underline"].forEach(formato => {
         const botao = document.querySelector(`[data-format="${formato}"]`);
         if (botao) botao.setAttribute("aria-pressed", String(document.queryCommandState(formato)));
@@ -108,7 +116,7 @@
         emLista = item;
 
         if (item) html += `<li>${inline(linha.slice(2))}</li>`;
-        else if (linha.startsWith("## ")) html += `<h2>${inline(linha.slice(3))}</h2>`;
+        else if (/^#{1,3} /.test(linha)) { const n = linha.indexOf(" "); html += `<h${n}>${inline(linha.slice(n + 1))}</h${n}>`; }
         else if (linha.startsWith("> ")) html += `<blockquote>${inline(linha.slice(2))}</blockquote>`;
         else html += `<p>${linha ? inline(linha) : "<br>"}</p>`;
       });
@@ -147,7 +155,7 @@
         if (tag === "UL" || tag === "OL") {
           no.querySelectorAll(":scope > li").forEach(li => linhas.push(comPrefixo("- ", inline(li))));
         } else if (/^H[1-6]$/.test(tag)) {
-          linhas.push(comPrefixo("## ", inline(no)));
+          linhas.push(comPrefixo("#".repeat(Math.min(Number(tag[1]), 3)) + " ", inline(no)));
         } else if (tag === "BLOCKQUOTE") {
           linhas.push(comPrefixo("> ", inline(no)));
         } else if ([...no.children].some(filho => BLOCOS.has(filho.tagName))) {
@@ -262,7 +270,8 @@
         id: historiaId,
         titulo: titulo.value.trim(),
         descricao: descricao.value.trim(),
-        genero: genero.value || "Outro",
+        generos: generos.obter(),
+        tags: tags.obter(),
         status: statusObra.value,
         capa,
         publicada: publicar,
@@ -302,7 +311,7 @@
 
       // Sem ID: começa uma história nova
       if (!historia) {
-        historia = R.criar({ genero: genero.value });
+        historia = R.criar({ generos: [R.GENEROS[0]] });
         if (!historia) {
           alert("Não foi possível criar uma história. Abra o projeto pelo Live Server.");
           return;
@@ -316,11 +325,8 @@
       capa = historia.capa || "";
       mostrarCapa();    
 
-      // Mantém gêneros antigos que não estão na lista
-      if (![...genero.options].some(opcao => opcao.value === historia.genero)) {
-        genero.add(new Option(historia.genero, historia.genero));
-      }
-      genero.value = historia.genero;
+      generos.definir(historia.generos);
+      tags.definir(historia.tags);
       statusObra.value = historia.status || "em-andamento";
 
       publicada = historia.publicada;
@@ -354,7 +360,7 @@
         }[formato];
 
         if (comando) document.execCommand(comando);
-        else if (formato === "heading") alternarBloco("h2");
+        else if (/^h[123]$/.test(formato)) alternarBloco(formato);
         else if (formato === "quote") alternarBloco("blockquote");
         else return;
 
@@ -399,7 +405,9 @@
 
     function montarPrevia() {
       guardarCapituloAtual();
-      $("previaGenero").textContent = genero.value.toUpperCase();
+      tags.confirmar();
+      $("previaGenero").textContent = R.textoGeneros({ generos: generos.obter() });
+      $("previaTags").innerHTML = R.tagsHTML(tags.obter());
       $("previaTitulo").textContent = titulo.value.trim() || "História sem título";
       $("previaDescricao").textContent = descricao.value.trim();
 
@@ -423,7 +431,6 @@
     $("btnVisualizar").addEventListener("click", montarPrevia);
 
     [titulo, descricao].forEach(campo => campo.addEventListener("input", marcarAlteracoes));
-    genero.addEventListener("change", marcarAlteracoes);
     statusObra.addEventListener("change", marcarAlteracoes);
 
     tituloCapitulo.addEventListener("input", () => {
@@ -439,7 +446,12 @@
     });
 
     // Salvar mantém o status atual e continua no editor
-    $("btnSalvar").addEventListener("click", () => salvarHistoria());
+    $("btnPasta").addEventListener("click", () => {
+      tags.confirmar();
+      salvarHistoria({ silencioso: true }); // a pasta guarda a versão salva
+      window.abrirJanelaPastas(historiaId);
+    });
+    $("btnSalvar").addEventListener("click", () => { tags.confirmar(); salvarHistoria(); });
 
     // Publicar exige título e algum texto; depois abre a leitura na Biblioteca
     $("btnPublicar").addEventListener("click", () => {
@@ -457,6 +469,7 @@
         return;
       }
 
+      tags.confirmar();
       if (salvarHistoria({ publicar: true })) {
         window.location.href = `biblioteca.html?ler=${encodeURIComponent(historiaId)}`;
       }
@@ -492,13 +505,14 @@
     document.addEventListener("keydown", evento => {
       if ((evento.ctrlKey || evento.metaKey) && evento.key.toLowerCase() === "s") {
         evento.preventDefault();
+        tags.confirmar();
         salvarHistoria();
       }
     });
 
     // Salva o que faltar antes de sair da página
     window.addEventListener("beforeunload", () => {
-      if (!alteracoesSalvas) salvarHistoria({ silencioso: true });
+      if (tags.confirmar() || !alteracoesSalvas) salvarHistoria({ silencioso: true });
     });
     // ===== Capa e imagens =====
 

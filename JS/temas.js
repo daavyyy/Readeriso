@@ -12,7 +12,9 @@
     { id: "monocromatico", nome: "Monocromático", cores: ["#101010", "#bcbcbc", "#ffffff"] },
     { id: "cereja", nome: "Cereja", cores: ["#1a0910", "#9d2047", "#f47a9c"] },
     { id: "ghost-roxo", nome: "Color Ghost Roxo", cores: ["#100b20", "#9b62ff", "#dfcaff"] },
-    { id: "ghost-neon", nome: "Color Ghost Neon", cores: ["#07130f", "#31e99a", "#a5ffe0"] }
+    { id: "ghost-neon", nome: "Color Ghost Neon", cores: ["#07130f", "#31e99a", "#a5ffe0"] },
+    { id: "ghost-azul", nome: "Color Ghost Azul", cores: ["#09101f", "#4d8dff", "#c4dbff"] },
+    { id: "ghost-vermelho", nome: "Color Ghost Vermelho", cores: ["#170a0c", "#ff4d5e", "#ffc9ce"] }
   ];
   const CHAVE_USUARIO = "readerisoUsuarioAtual";
   const CHAVE_PERFIL = "readerisoPerfil";

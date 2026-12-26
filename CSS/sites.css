@@ -1,86 +1,43 @@
-/* ===== Readeriso | sites.css ===== */
-/* Base visual vem de ../index.css; o campo de busca vem de explorar.css */
+/* Readeriso | Sites — tudo limitado a .pg-sites; cores vêm das variáveis de tema do index.css */
+.pg-sites main { --lado: max(20px, (100% - 1240px) / 2); }
+.pg-sites .s-topo, .pg-sites .s-filtros, .pg-sites .s-conteudo { padding-inline: var(--lado); }
 
-/* ===== Accordion do Bootstrap com as cores do Readeriso ===== */
+.pg-sites .s-topo { display: grid; grid-template-columns: 1.2fr 1fr; gap: 48px; align-items: end; padding-top: 72px; background: var(--bg-nav); border-bottom: 3px solid var(--vermelho); }
+.pg-sites .s-topo > div:first-child { padding-bottom: 56px; }
+.pg-sites h1 { font-size: clamp(2.6rem, 6vw, 4.8rem); font-weight: 400; letter-spacing: -.02em; line-height: 1; }
+.pg-sites h1 span, .pg-sites h2 span { color: var(--vermelho); }
+.pg-sites .s-intro { max-width: 46ch; margin: 20px 0 28px; color: var(--texto-suave); font-size: 1.1rem; }
+.pg-sites #campoBusca { width: 100%; max-width: 480px; padding: 15px 20px; color: #fff; background: var(--bg-card); border: 1px solid var(--borda); border-radius: 12px; }
 
-.accordion {
-  --bs-accordion-bg: var(--bg-card);
-  --bs-accordion-border-color: var(--borda);
-  --bs-accordion-border-radius: 8px;
-  --bs-accordion-inner-border-radius: 8px;
-  --bs-accordion-btn-color: #ffffff;
-  --bs-accordion-active-color: #ffffff;
-  --bs-accordion-active-bg: rgba(229, 9, 20, 0.1);
-  --bs-accordion-btn-focus-box-shadow: 0 0 0 3px rgba(229, 9, 20, 0.25);
+
+.pg-sites .s-filtros { display: flex; flex-wrap: wrap; gap: 8px; padding-block: 24px; }
+.pg-sites .s-filtros button { padding: 9px 16px; color: var(--texto-suave); background: var(--bg-card); border: 0; border-radius: 10px; transition: .2s; }
+.pg-sites .s-filtros button:hover { color: #fff; }
+.pg-sites .s-filtros button[aria-pressed="true"] { color: #fff; background: var(--vermelho); }
+.pg-sites .s-filtros small { margin-left: 6px; opacity: .75; }
+
+.pg-sites .s-conteudo { padding-block: 16px 80px; }
+.pg-sites .s-cabecalho { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px; }
+.pg-sites h2 { font-size: 2rem; font-weight: 750; margin: 0; }
+.pg-sites .s-cabecalho p { margin: 0; color: var(--texto-suave); }
+.pg-sites .s-cabecalho a { color: var(--texto-suave); }
+.pg-sites .s-grupo { margin-top: 44px; }
+.pg-sites .s-grupo h3 { margin-bottom: 18px; font-size: 1.15rem; font-weight: 700; }
+.pg-sites .sites-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 16px; }
+.pg-sites .site-card { display: flex; flex-direction: column; min-width: 0; padding: 22px; color: inherit; text-decoration: none; background: var(--bg-card); border-radius: 16px; transition: transform .2s; }
+.pg-sites .site-card:hover { transform: translateY(-4px); }
+.pg-sites .s-marca { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+.pg-sites .s-marca img { width: 48px; height: 48px; padding: 6px; object-fit: contain; background: #fff; border-radius: 12px; }
+.pg-sites .s-dominio { min-width: 0; overflow-wrap: anywhere; font-size: .8rem; color: var(--texto-suave); }
+.pg-sites .site-card h4 { font-size: 1.2rem; font-weight: 700; color: #fff; }
+.pg-sites .site-card p { flex-grow: 1; font-size: .92rem; color: var(--texto-suave); }
+.pg-sites .acessar { font-size: .9rem; font-weight: 700; color: var(--destaque); }
+.pg-sites .site-card:hover .acessar { text-decoration: underline; }
+.pg-sites main :is(a, button, input):focus-visible { outline: 3px solid var(--destaque); outline-offset: 3px; }
+.pg-sites main :is(button, a):active { transform: scale(.98); }
+
+@media (max-width: 820px) {
+  .pg-sites .s-topo { grid-template-columns: 1fr; gap: 0; padding-top: 40px; }
+  .pg-sites .s-topo > div:first-child { padding-bottom: 32px; }
 }
-
-.accordion-button {
-  gap: 12px;
-  padding: 20px 24px;
-  font-size: 1.15rem;
-  font-weight: bold;
-}
-
-.accordion-button .quantidade {
-  font-size: 0.8rem;
-  font-weight: normal;
-  color: var(--texto-suave);
-}
-
-.accordion-body {
-  padding: 24px;
-}
-
-/* ===== Cards de site ===== */
-
-.sites-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 20px;
-}
-
-.site-card {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 22px;
-  color: inherit;
-  background-color: var(--bg);
-  border: 1px solid var(--borda);
-  border-radius: 8px;
-  transition: 0.3s;
-}
-
-.site-card:hover {
-  color: inherit;
-  border-color: var(--vermelho);
-  transform: translateY(-4px);
-}
-
-.site-card img {
-  width: 44px;
-  height: 44px;
-  margin-bottom: 6px;
-  object-fit: contain;
-  background-color: #ffffff;
-  border-radius: 8px;
-  padding: 4px;
-}
-
-.site-card h3 {
-  font-size: 1.1rem;
-  color: #ffffff;
-}
-
-.site-card p {
-  flex-grow: 1;
-  margin: 0;
-  font-size: 0.9rem;
-  color: var(--texto-suave);
-}
-
-.site-card .acessar {
-  font-size: 0.9rem;
-  font-weight: bold;
-  color: var(--vermelho);
-}
+@media (prefers-reduced-motion: reduce) { .pg-sites * { transition: none !important; } }

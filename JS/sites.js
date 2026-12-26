@@ -108,69 +108,51 @@ function normalizar(texto) {
 function criarCardSite(site) {
   return `
     <a class="site-card" href="${site.link}" target="_blank" rel="noopener noreferrer">
-      <img src="https://www.google.com/s2/favicons?domain=${site.dominio}&sz=128" alt="" loading="lazy">
-      <h3>${site.nome}</h3>
+      <span class="s-marca">
+        <img src="https://www.google.com/s2/favicons?domain=${site.dominio}&sz=128" alt="" loading="lazy">
+        <span class="s-dominio">${site.dominio}</span>
+      </span>
+      <h4>${site.nome}</h4>
       <p>${site.descricao}</p>
-      <span class="acessar">Acessar ↗</span>
-    </a>
-  `;
+      <span class="acessar">Acessar <span aria-hidden="true">↗</span></span>
+    </a>`;
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  const accordion = document.getElementById("accordionSites");
-  const resultados = document.getElementById("resultadosBusca");
-  const semResultado = document.getElementById("semResultado");
-  const campo = document.getElementById("campoBusca");
-  const titulo = document.getElementById("tituloSites");
-  const descricao = document.getElementById("descricaoSites");
-  const total = categorias.reduce((soma, categoria) => soma + categoria.sites.length, 0);
+  const el = id => document.getElementById(id);
+  const campo = el("campoBusca");
+  const total = categorias.reduce((soma, c) => soma + c.sites.length, 0);
+  let ativa = "todos";
 
-  // Monta o accordion (a primeira categoria começa aberta)
-  accordion.innerHTML = categorias.map((categoria, indice) => `
-    <div class="accordion-item">
-      <h3 class="accordion-header">
-        <button class="accordion-button${indice ? " collapsed" : ""}" type="button"
-          data-bs-toggle="collapse" data-bs-target="#${categoria.id}"
-          aria-expanded="${indice === 0}" aria-controls="${categoria.id}">
-          ${categoria.nome}
-          <span class="quantidade">${categoria.sites.length} sites</span>
-        </button>
-      </h3>
-      <div id="${categoria.id}" class="accordion-collapse collapse${indice ? "" : " show"}" data-bs-parent="#accordionSites">
-        <div class="accordion-body">
-          <div class="sites-grid">${categoria.sites.map(criarCardSite).join("")}</div>
-        </div>
-      </div>
-    </div>
-  `).join("");
+  el("filtros").innerHTML = [{ id: "todos", nome: "Todos", sites: { length: total } }, ...categorias]
+    .map(c => `<button type="button" data-cat="${c.id}">${c.nome} <small>${c.sites.length}</small></button>`).join("");
 
-  descricao.textContent = `${total} sites em ${categorias.length} categorias.`;
-
-  // Busca: troca o accordion por uma grade só com os resultados
-  function buscar() {
+  function mostrar() {
     const termo = normalizar(campo.value);
+    const grupos = categorias
+      .filter(c => termo || ativa === "todos" || c.id === ativa)
+      .map(c => ({ ...c, sites: c.sites.filter(s => normalizar(`${s.nome} ${s.descricao}`).includes(termo)) }))
+      .filter(c => c.sites.length);
+    const achados = grupos.reduce((soma, c) => soma + c.sites.length, 0);
 
-    if (!termo) {
-      accordion.hidden = false;
-      resultados.hidden = true;
-      semResultado.hidden = true;
-      titulo.innerHTML = "Todos os sites<span>.</span>";
-      descricao.textContent = `${total} sites em ${categorias.length} categorias.`;
-      return;
-    }
-
-    const encontrados = categorias
-      .flatMap(categoria => categoria.sites)
-      .filter(site => normalizar(`${site.nome} ${site.descricao}`).includes(termo));
-
-    accordion.hidden = true;
-    resultados.innerHTML = encontrados.map(criarCardSite).join("");
-    resultados.hidden = encontrados.length === 0;
-    semResultado.hidden = encontrados.length > 0;
-    titulo.innerHTML = "Resultados<span>.</span>";
-    descricao.textContent = `${encontrados.length} site(s) encontrado(s).`;
+    el("listaSites").innerHTML = grupos.map(c =>
+      `<section class="s-grupo"><h3>${c.nome}</h3><div class="sites-grid">${c.sites.map(criarCardSite).join("")}</div></section>`).join("");
+    el("semResultado").hidden = achados > 0;
+    el("tituloSites").innerHTML = termo ? "Resultados<span>.</span>" : ativa === "todos" ? "Todos os sites<span>.</span>" : "Categoria<span>.</span>";
+    el("descricaoSites").textContent = termo ? `${achados} site(s) encontrado(s).`
+      : ativa === "todos" ? `${total} sites em ${categorias.length} categorias.` : `${achados} sites nesta categoria.`;
+    document.querySelectorAll("[data-cat]").forEach(b =>
+      b.setAttribute("aria-pressed", String(!termo && b.dataset.cat === ativa)));
   }
 
-  campo.addEventListener("input", buscar);
-  document.getElementById("formBusca").addEventListener("submit", evento => evento.preventDefault());
+  document.querySelector("main").addEventListener("click", ev => {
+    const botao = ev.target.closest("[data-cat]");
+    if (!botao) return;
+    ativa = botao.dataset.cat;
+    campo.value = "";
+    mostrar();
+  });
+  campo.addEventListener("input", mostrar);
+  el("formBusca").addEventListener("submit", ev => ev.preventDefault());
+  mostrar();
 });
